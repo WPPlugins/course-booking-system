@@ -54,20 +54,28 @@ jQuery( '#free' ).change( function() {
 });
 
 // Single: Edit Timeslots
+// All time slots are sent as one field, so many time slots do not exceed the field limits of PHP and firewalls
+function cbs_get_timeslots() {
+	return JSON.stringify( jQuery( '#course-data-table tbody tr' ).map( function() {
+		let row = jQuery( this );
+		return [ [ parseInt( row.find( '.id' ).val() ), parseInt( row.find( '.day' ).val() ), row.find( '.date' ).val(), row.find( '.start' ).val(), row.find( '.end' ).val(), parseInt( row.find( '.user_id' ).val() ) ] ];
+	}).get() );
+}
+
+function cbs_update_timeslots() {
+	jQuery( '#cbs-timeslots' ).val( cbs_get_timeslots() );
+}
+
 jQuery( document ).ready( function() {
+
+	cbs_update_timeslots();
+	jQuery( document ).on( 'input change', '#course-data-table', cbs_update_timeslots );
 
 	jQuery( document ).on( 'click', '.add-timeslot', function( e ) {
 		e.preventDefault();
 		jQuery( '#ajax-loader' ).show();
 
-		let nonce = jQuery( '#_wpnonce' ).val();
 		let post_id = parseInt( jQuery( '#post_ID' ).val() );
-		let id = jQuery( '#course-data-table input[name^=id]' ).map( function( index, element ) { return jQuery( element ).val(); }).get();
-		let day = jQuery( '#course-data-table select[name^=day]' ).map( function( index, element ) { return jQuery( element ).val(); }).get();
-		let date = jQuery( '#course-data-table input[name^=date]' ).map( function( index, element ) { return jQuery( element ).val(); }).get();
-		let start = jQuery( '#course-data-table input[name^=start]' ).map( function( index, element ) { return jQuery( element ).val(); }).get();
-		let end = jQuery( '#course-data-table input[name^=end]' ).map( function( index, element ) { return jQuery( element ).val(); }).get();
-		let user_id = jQuery( '#course-data-table select[name^=user_id]' ).map( function( index, element ) { return jQuery( element ).val(); }).get();
 
 		jQuery.ajax({
 			type: 'POST',
@@ -77,14 +85,10 @@ jQuery( document ).ready( function() {
 				nonce: jQuery( '#_wpnonce' ).val(),
 
 				post_id: post_id,
-				id: id,
-				day: day,
-				date: date,
-				start: start,
-				end: end,
-				user_id: user_id
+				cbs_timeslots: cbs_get_timeslots()
 			}, success: function( data, textStatus, XMLHttpRequest ) {
 				jQuery( '#ajax-admin' ).html( data );
+				cbs_update_timeslots();
 				jQuery( '#ajax-loader' ).hide();
 			}, error: function( XMLHttpRequest, textStatus, errorThrown ) {
 				console.log( errorThrown );
@@ -100,12 +104,6 @@ jQuery( document ).ready( function() {
 		let nonce = jQuery( '#_wpnonce' ).val();
 		let delete_id = parseInt( jQuery( this ).parent().parent().find( 'input.id' ).val() );
 		let post_id = parseInt( jQuery( '#post_ID' ).val() );
-		let id = jQuery( 'input[name^=id]' ).map( function( index, element ) { return jQuery( element ).val(); }).get();
-		let day = jQuery( 'select[name^=day]' ).map( function( index, element ) { return jQuery( element ).val(); }).get();
-		let date = jQuery( 'input[name^=date]' ).map( function( index, element ) { return jQuery( element ).val(); }).get();
-		let start = jQuery( 'input[name^=start]' ).map( function( index, element ) { return jQuery( element ).val(); }).get();
-		let end = jQuery( 'input[name^=end]' ).map( function( index, element ) { return jQuery( element ).val(); }).get();
-		let user_id = jQuery( 'select[name^=user_id]' ).map( function( index, element ) { return jQuery( element ).val(); }).get();
 
 		jQuery.ajax({
 			type: 'POST',
@@ -116,14 +114,10 @@ jQuery( document ).ready( function() {
 
 				delete_id: delete_id,
 				post_id: post_id,
-				id: id,
-				day: day,
-				date: date,
-				start: start,
-				end: end,
-				user_id: user_id
+				cbs_timeslots: cbs_get_timeslots()
 			}, success: function( data, textStatus, XMLHttpRequest ) {
 				jQuery( '#ajax-admin' ).html( data );
+				cbs_update_timeslots();
 				jQuery( '#ajax-loader' ).hide();
 			}, error: function( XMLHttpRequest, textStatus, errorThrown ) {
 				console.log( errorThrown );

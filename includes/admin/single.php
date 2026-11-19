@@ -168,6 +168,7 @@ function cbs_data_options() {
 	$allowed_html = cbs_data_options_table_filter();
 	?>
 
+	<input type="hidden" name="cbs_timeslots" id="cbs-timeslots">
 	<div id="ajax-admin"><?php echo wp_kses( cbs_data_options_table( $post->ID ), $allowed_html ); ?></div>
 	<div id="ajax-loader" class="loader"><div></div><div></div><div></div></div>
 
@@ -300,29 +301,33 @@ add_action( 'save_post_course', 'cbs_save_postmeta', 20, 3 );
 
 function cbs_save_timeslots( $post_id, $nonce ) {
 	global $wpdb;
-	$ids = isset( $_POST['id'] ) && is_array( $_POST['id'] ) ? array_map( 'sanitize_text_field', wp_unslash( $_POST['id'] ) ) : array();
 
-	if ( empty( $ids ) || empty( $post_id ) || !current_user_can( 'edit_course', $post_id ) || empty( $nonce ) || !wp_verify_nonce( sanitize_text_field( wp_unslash( $nonce ) ), 'update-post_'.$post_id ) )
+	if ( empty( $_POST['cbs_timeslots'] ) || empty( $post_id ) || !current_user_can( 'edit_course', $post_id ) || empty( $nonce ) || !wp_verify_nonce( sanitize_text_field( wp_unslash( $nonce ) ), 'update-post_'.$post_id ) )
 		return;
 
-	foreach ( $ids AS $index => $id ) :
-		$day = isset( $_POST['day'][$index] ) ? intval( $_POST['day'][$index] ) : 0;
-		$start = isset( $_POST['start'][$index] ) ? sanitize_text_field( wp_unslash( $_POST['start'][$index] ) ) : '00:00:00';
-		$end = isset( $_POST['end'][$index] ) ? sanitize_text_field( wp_unslash( $_POST['end'][$index] ) ) : '00:00:00';
-		$user_id = isset( $_POST['user_id'][$index] ) ? intval( $_POST['user_id'][$index] ) : 0;
-		$date = isset( $_POST['date'][$index] ) ? sanitize_text_field( wp_unslash( $_POST['date'][$index] ) ) : '';
+	// All time slots arrive as one field (see admin.js). Six fields per time slot exceeded the field limits of firewalls ("Bad Request") and PHP (fields dropped) with many time slots.
+	$timeslots = json_decode( sanitize_text_field( wp_unslash( $_POST['cbs_timeslots'] ) ), true );
+	if ( !is_array( $timeslots ) )
+		return;
+
+	foreach ( $timeslots AS $timeslot ) :
+		// An incomplete time slot is skipped instead of being saved with empty values
+		if ( !is_array( $timeslot ) || count( $timeslot ) != 6 )
+			continue;
+
+		list( $id, $day, $date, $start, $end, $user_id ) = $timeslot;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$wpdb->update(
 			$wpdb->prefix.'cbs_data',
 			array(
-				'day' => $day,
-				'date' => $date,
-				'start' => $start,
-				'end' => $end,
-				'user_id' => $user_id
+				'day' => intval( $day ),
+				'date' => sanitize_text_field( $date ),
+				'start' => sanitize_text_field( $start ),
+				'end' => sanitize_text_field( $end ),
+				'user_id' => intval( $user_id )
 			),
-			array( 'id' => $id, 'post_id' => $post_id ), // Never touch time slots of another course
+			array( 'id' => intval( $id ), 'post_id' => $post_id ), // Never touch time slots of another course
 			array( '%d', '%s', '%s', '%s', '%d' ),
 			array( '%d', '%d' )
 		);
@@ -377,9 +382,9 @@ function cbs_data_options_table( $post_id ) {
 				<tr>
 					<td>
 						#<?php echo intval( $course->id ); ?>
-						<input type="hidden" name="id[]" value="<?php echo intval( $course->id ); ?>" class="id">
+						<input type="hidden" value="<?php echo intval( $course->id ); ?>" class="id">
 					</td>
-					<td><select name="day[]">
+					<td><select class="day">
 						<option value="1" <?php echo $course->day == 1 ? 'selected="selected"' : ''; ?>><?php esc_html_e( 'Monday', 'course-booking-system' ); ?></option>
 						<option value="2" <?php echo $course->day == 2 ? 'selected="selected"' : ''; ?>><?php esc_html_e( 'Tuesday', 'course-booking-system' ); ?></option>
 						<option value="3" <?php echo $course->day == 3 ? 'selected="selected"' : ''; ?>><?php esc_html_e( 'Wednesday', 'course-booking-system' ); ?></option>
@@ -389,15 +394,17 @@ function cbs_data_options_table( $post_id ) {
 						<option value="7" <?php echo $course->day == 7 ? 'selected="selected"' : ''; ?>><?php esc_html_e( 'Sunday', 'course-booking-system' ); ?></option>
 						<option value="99" <?php echo $course->day == 99 ? 'selected="selected"' : ''; ?>><?php esc_html_e( 'Custom date (once)', 'course-booking-system' ); ?></option>
 					</select></td>
-					<td><input type="date" name="date[]" value="<?php echo esc_attr( $course->date ); ?>"></td>
-					<td><input type="time" name="start[]" value="<?php echo esc_attr( $course->start ); ?>" required></td>
-					<td><input type="time" name="end[]" value="<?php echo esc_attr( $course->end ); ?>" required></td>
+					<td><input type="date" class="date" value="<?php echo esc_attr( $course->date ); ?>"></td>
+					<td><input type="time" class="start" value="<?php echo esc_attr( $course->start ); ?>" required></td>
+					<td><input type="time" class="end" value="<?php echo esc_attr( $course->end ); ?>" required></td>
 					<td>
 						<?php
 						wp_dropdown_users( array(
 							'orderby'      => 'display_name',
 							'order'        => 'ASC',
-							'name'         => 'user_id[]',
+							'name'         => '', // No field names in the table, the time slots are sent as one field
+							'class'        => 'user_id',
+							'multi'        => true,
 							'selected'     => $course->user_id,
 							'role__not_in' => array( 'customer', 'subscriber' )
 						) );

@@ -4,7 +4,7 @@ Tags: course booking system, courses, booking system, accessible, accessibility 
 Requires at least: 5.9
 Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 7.1.1
+Stable tag: 7.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -112,6 +112,12 @@ Plugin bundles the following third-party resources:
 * slick, Copyright 2017, Ken Wheeler, Licensed under the MIT license.
 
 == Changelog ==
+
+= 7.1.2 =
+* Fix: Linked Video products.
+* Fix: Courses with many time slots could not be saved.
+* Compatibility for users in different time zones. Special characters in calendar entries and the same course date is no longer added twice.
+* Compatibility for latest WooCommerce version.
 
 = 7.1.1 =
 * Compatibility with Germanized: The checkout notices for digital content and services now follow the product checkboxes "Virtual" and "Service". Previously every product was treated as digital content.

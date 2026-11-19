@@ -450,17 +450,9 @@ function cbs_save_custom_field_video_ids( $post_id ) {
 	if ( empty( $_POST['woocommerce_meta_nonce'] ) || !wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['woocommerce_meta_nonce'] ) ), 'woocommerce_save_data' ) )
 		return;
 
-	if ( isset( $_POST['_video_ids'] ) ) {
-		$post_data = sanitize_text_field( wp_unslash( $_POST['_video_ids'] ) );
-
-		$video_ids = array();
-		if ( is_array( $post_data ) && sizeof( $post_data ) > 0 ) {
-			foreach ( $post_data as $value ) {
-				$video_ids[] = esc_attr( $value );
-			}
-		}
-		update_post_meta( $post_id, '_video_ids', $video_ids );
-	}
+	// The multi-select sends a list, and nothing at all without a selection, so an empty selection is saved too
+	$video_ids = isset( $_POST['_video_ids'] ) ? array_map( 'absint', (array) wp_unslash( $_POST['_video_ids'] ) ) : array();
+	update_post_meta( $post_id, '_video_ids', $video_ids );
 }
 add_action( 'woocommerce_process_product_meta', 'cbs_save_custom_field_video_ids', 30, 1 );
 
@@ -769,6 +761,10 @@ function cbs_product_meta() {
 			// translators: %s is the amount of days
 			$duration = sprintf( __( '%s day', 'course-booking-system' ), 1 );
 			$expire = '+1 day';
+		} else if ( $expiry == 1.5 ) { // Hack for a card for six weeks
+			// translators: %s is the amount of weeks
+			$duration = sprintf( __( '%s weeks', 'course-booking-system' ), 6 );
+			$expire = '+6 weeks';
 		} else if ( $expiry == 2.5 ) { // Hack for a card for ten weeks
 			// translators: %s is the amount of weeks
 			$duration = sprintf( __( '%s weeks', 'course-booking-system' ), 10 );
@@ -806,6 +802,10 @@ function cbs_product_meta() {
 			// translators: %s is the amount of days
 			$duration = sprintf( __( '%s day', 'course-booking-system' ), 1 );
 			$expire = '+1 day';
+		} else if ( $subscription_expiry == 1.5 ) { // Hack for a subscription for six weeks
+			// translators: %s is the amount of weeks
+			$duration = sprintf( __( '%s weeks', 'course-booking-system' ), 6 );
+			$expire = '+6 weeks';
 		} else if ( $subscription_expiry == 2.5 ) { // Hack for a subscription for ten weeks
 			// translators: %s is the amount of weeks
 			$duration = sprintf( __( '%s weeks', 'course-booking-system' ), 10 );

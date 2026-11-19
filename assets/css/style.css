@@ -211,6 +211,7 @@
 	} .course th:first-child, .course td:first-child, .course th:last-child, .course td:last-child {
 		text-align: center;
 	} .course table input {
+		width: 100%;
 		height: auto !important;
 		padding: 0 !important;
 		background-color: transparent !important;

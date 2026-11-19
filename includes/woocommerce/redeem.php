@@ -50,6 +50,8 @@ if ( $quantity == 99999 || $quantity == -99999 ) { // Flatrate
 
 	if ( $expiry < 0.1 && strtotime( '+1 day' ) > strtotime( $expire ) ) // Hack for a card for one day
 		update_user_meta( $user_id, $expire_name, gmdate( 'Y-m-d', strtotime( '+1 day' ) ) );
+	elseif ( $expiry == 1.5 && strtotime( '+6 weeks' ) > strtotime( $expire ) ) // Hack for a card for six weeks
+		update_user_meta( $user_id, $expire_name, gmdate( 'Y-m-d', strtotime( '+6 weeks' ) ) );
 	elseif ( $expiry == 2.5 && strtotime( '+10 weeks' ) > strtotime( $expire ) ) // Hack for a card for ten weeks
 		update_user_meta( $user_id, $expire_name, gmdate( 'Y-m-d', strtotime( '+10 weeks' ) ) );
 	elseif ( $expiry == 2.75 && strtotime( '+11 weeks' ) > strtotime( $expire ) ) // Hack for a card for eleven weeks

@@ -12,14 +12,14 @@
  * Plugin URI: https://commotion.online/en/individual-course-and-online-booking-system/
  * Description: Individual course booking system for specific needs. Works perfectly with WooCommerce.
  * Network: true
- * Version: 7.1.1
+ * Version: 7.1.2
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Requires Plugins: woocommerce
  * Requires at least: 5.9
  * Requires PHP: 7.0
  * WC requires at least: 5.7.0
- * WC tested up to: 11.1
+ * WC tested up to: 11.2
  * Author: ComMotion
  * Author URI: https://commotion.online/
  * Text Domain: course-booking-system

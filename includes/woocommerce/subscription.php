@@ -3,6 +3,8 @@ if ( !defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 if ( $subscription_expiry < 0.1 ) // Hack for a subscription for one day
 	$expire = '+1 day';
+else if ( $subscription_expiry == 1.5 ) // Hack for a subscription for six weeks
+	$expire = '+6 weeks';
 else if ( $subscription_expiry == 2.5 ) // Hack for a subscription for ten weeks
 	$expire = '+10 weeks';
 else if ( $subscription_expiry == 2.75 ) // Hack for a subscription for eleven weeks
