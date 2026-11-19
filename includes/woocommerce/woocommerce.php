@@ -278,26 +278,29 @@ function cbs_woocommerce_login_registration_redirect( $redirect ) {
 add_filter( 'woocommerce_login_redirect', 'cbs_woocommerce_login_registration_redirect' );
 add_filter( 'woocommerce_registration_redirect', 'cbs_woocommerce_login_registration_redirect' );
 
+// Whether the checkout asks for shipping for a product of the order, like WC_Cart::needs_shipping() decides it for the cart
+function cbs_order_needs_shipping( $order ) {
+	if ( !wc_shipping_enabled() || 0 === wc_get_shipping_method_count( true ) )
+		return false;
+
+	foreach ( $order->get_items() as $item ) {
+		$product = $item->get_product();
+		if ( $product && $product->needs_shipping() )
+			return true;
+	}
+
+	return false;
+}
+
 // Redirect to redeem page if already payed
 function cbs_woocommerce_auto_complete_order( $order_id ) {
 	if ( !$order_id )
 		return;
 
-	// Check if order contains not redeemable products
-	/* $order = wc_get_order( $order_id );
-	$items = $order->get_items(); 
-	foreach ( $items as $item_id => $item ) {
-		$product_id = $item->get_variation_id() ? $item->get_variation_id() : $item->get_product_id();
-		$product = wc_get_product( $product_id );
-		if ( $product->get_type() != 'redeem' && $product->product_type != 'redeem' ) {
-			return;
-		}
-	} */
-
-	// Auto complete order
+	// Auto complete order, unless a product has to be shipped: the shop completes those orders itself
 	if ( get_option( 'course_booking_system_woocommerce_auto_complete_order' ) ) {
 		$order = wc_get_order( $order_id );
-		if ( $order->get_status() == 'pending' || $order->get_status() == 'on-hold' || $order->get_status() == 'processing' )
+		if ( $order && !cbs_order_needs_shipping( $order ) && ( $order->get_status() == 'pending' || $order->get_status() == 'on-hold' || $order->get_status() == 'processing' ) )
 			$order->update_status( 'completed' );
 	}
 
@@ -311,11 +314,35 @@ function cbs_woocommerce_auto_complete_order( $order_id ) {
 }
 add_action( 'woocommerce_thankyou', 'cbs_woocommerce_auto_complete_order', 20, 1 );
 
+// The download permissions the requested download link stands for
+function cbs_get_requested_downloads() {
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- A download link carries the order key instead of a nonce
+	if ( empty( $_GET['download_file'] ) || empty( $_GET['order'] ) || empty( $_GET['key'] ) )
+		return array();
+
+	$downloads = WC_Data_Store::load( 'customer-download' )->get_downloads( array(
+		'order_key'   => sanitize_text_field( wp_unslash( $_GET['order'] ) ),
+		'product_id'  => absint( $_GET['download_file'] ),
+		'download_id' => sanitize_text_field( wp_unslash( $_GET['key'] ) ),
+	) );
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+	return $downloads;
+}
+
+// A card or subscription is redeemed once per purchase. Only the product form sets the download limit to 1, so a download without limit is closed with its redemption: otherwise every click on the link would add the credit again.
+function cbs_close_unlimited_download() {
+	foreach ( cbs_get_requested_downloads() as $download ) {
+		if ( '' === $download->get_downloads_remaining() ) {
+			$download->set_downloads_remaining( 0 );
+			$download->save();
+		}
+	}
+}
+
 // Redeem
 function cbs_woocommerce_download_file_redirect( $file_path, $filename ) {
 	$user_id = get_current_user_id();
-	$downloads = wc_get_customer_available_downloads( $user_id );
-	$count = count( $downloads );
 
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	$product_id    = isset( $_GET['download_file'] ) ? intval( $_GET['download_file'] ) : 0;
@@ -328,6 +355,13 @@ function cbs_woocommerce_download_file_redirect( $file_path, $filename ) {
 	$subscription_expiry      = get_post_meta( $product_id, '_subscription_expiry', true );
 	$subscription_start       = get_post_meta( $product_id, '_subscription_start', true );
 	$video_url     = get_post_meta( $product_id, '_video_url', true );
+
+	// Videos and other downloads of the shop keep their limit
+	if ( ( !empty( $price_level ) && !empty( $quantity ) && ( !empty( $expiry ) || !empty( $expiry_end ) ) ) || ( !empty( $subscription_price_level ) && !empty( $subscription_expiry ) ) )
+		cbs_close_unlimited_download();
+
+	$downloads = wc_get_customer_available_downloads( $user_id );
+	$count = count( $downloads );
 
 	if ( !empty( $price_level_2 ) && $count > 0 && $product_id == $downloads[0]['product_id'] ) { // Mixed cards
 		$price_level = $price_level_2;
@@ -395,21 +429,24 @@ function cbs_woocommerce_download_file_redeem( $order ) {
 		$video_url     = get_post_meta( $product_id, '_video_url', true );
 
 		if ( !empty( $price_level ) && !empty( $quantity ) && ( !empty( $expiry ) || !empty( $expiry_end ) ) ) {
-			for ( $i = 0; $i < $download['downloads_remaining']; $i++ ) { 
+			// A download without limit is one redemption
+			$remaining = '' === $download['downloads_remaining'] ? 1 : intval( $download['downloads_remaining'] );
+
+			for ( $i = 0; $i < $remaining; $i++ ) {
 				require 'redeem.php';
 			}
 
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$wpdb->update(
-				$wpdb->prefix.'woocommerce_downloadable_product_permissions', 
-				array( 'downloads_remaining' => 0, 'download_count' => $download['downloads_remaining'] ), 
+				$wpdb->prefix.'woocommerce_downloadable_product_permissions',
+				array( 'downloads_remaining' => 0, 'download_count' => $remaining ),
 				array( 'order_key' => $order_key, 'product_id' => $product_id ),
 				array( '%d', '%d' ),
 				array( '%s', '%d' )
 			);
 
 			if ( !empty( $price_level_2 ) ) { // Mixed cards
-				for ( $i = 0; $i < $download['downloads_remaining']; $i++ ) { 
+				for ( $i = 0; $i < $remaining; $i++ ) {
 					$price_level = $price_level_2;
 					require 'redeem.php';
 				}
@@ -529,15 +566,17 @@ add_action( 'woocommerce_order_status_cancelled', 'cbs_withdraw_redeemed_card', 
 add_action( 'woocommerce_order_status_refunded', 'cbs_withdraw_redeemed_card', 20, 2 );
 // add_action( 'woocommerce_order_status_failed', 'cbs_withdraw_redeemed_card', 20, 2 );
 
-// Redirect to account page if download already redeemed
+// Redirect to account page if download already redeemed. WooCommerce reports every problem of a download link with wp_die(), so all other problems keep their message.
 function cbs_wp_die_handler( $message, $title = '', $args = array() ) {
-	if ( $message = __( 'Sorry, you have reached your download limit for this file', 'course-booking-system' ) ) {
-		$account_url = get_permalink( get_option( 'woocommerce_myaccount_page_id' ) );
-		wp_safe_redirect( add_query_arg( 'message', 'limit', $account_url ) );
-		exit;
+	foreach ( cbs_get_requested_downloads() as $download ) {
+		if ( '' !== $download->get_downloads_remaining() && $download->get_downloads_remaining() <= 0 ) {
+			$account_url = get_permalink( get_option( 'woocommerce_myaccount_page_id' ) );
+			wp_safe_redirect( add_query_arg( 'message', 'limit', $account_url ) );
+			exit;
+		}
 	}
 
-	die();
+	_default_wp_die_handler( $message, $title, $args );
 }
 add_filter( 'wp_die_handler', function( $handler ) {
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -705,8 +744,9 @@ function cbs_cookie_last_course_visited() {
 		$url = urldecode( sanitize_url( wp_unslash( $_GET['last-course-visited'] ) ) );
 
 		// Only pages of this site: the account shows this URL as a link after the purchase, and logged-out visitors all share the same nonce
+		// Read on the server only, so HttpOnly and on HTTPS sites Secure. time() instead of the local time stamp, which shifted the expiry by the time zone offset.
 		if ( wp_validate_redirect( $url, false ) )
-			setcookie( 'last-course-visited', $url, current_time( 'timestamp' ) + HOUR_IN_SECONDS, '/' );
+			setcookie( 'last-course-visited', $url, time() + HOUR_IN_SECONDS, '/', '', is_ssl(), true );
 	}
 }
 add_action( 'init', 'cbs_cookie_last_course_visited' );

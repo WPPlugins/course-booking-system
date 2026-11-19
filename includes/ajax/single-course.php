@@ -9,9 +9,7 @@ $course_id = !empty( $_REQUEST['course_id'] ) ? intval( $_REQUEST['course_id'] )
 $courses = cbs_get_courses( array(
 	'id' => $course_id
 ) );
-// $post_id = !empty( $post->ID ) ? $post->ID : reset( $courses )->post_id;
-// phpcs:ignore WordPress.Security.NonceVerification
-$post_id = !empty( $_REQUEST['post_id'] ) ? intval( $_REQUEST['post_id'] ) : reset( $courses )->post_id;
+$post_id = !empty( $courses ) ? reset( $courses )->post_id : 0; // The post of the course, never from the request: that may reveal the invitation link of another course and the titles of private posts
 
 $user_id = get_current_user_id();
 $current_time = current_time( 'timestamp' );

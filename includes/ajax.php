@@ -95,14 +95,14 @@ function cbs_action_booking( $custom_user_id ) {
 				$subject = __( 'Course booking on', 'course-booking-system' ).' '.date_i18n( $date_format, strtotime( $date ) );
 
 				// Email to trainer
-				$to = $trainer_info->first_name.' '.$trainer_info->last_name.' <'.$trainer_info->user_email.'>';
+				$to = cbs_get_email_recipient( $trainer_info );
 				$body = '<p style="margin: 0 0 16px;">'.__( 'Dear', 'course-booking-system' ).' '.$trainer_info->first_name.' '.$trainer_info->last_name.',</p><p style="margin: 0 0 16px;">'.$user_info->first_name.' '.$user_info->last_name.' '.__( 'booked the course', 'course-booking-system' ).' "'.$course_post_title.'" '.__( 'from', 'course-booking-system' ).' '.cbs_get_time_formatted( $start, $end ).' '.__( 'on', 'course-booking-system' ).' '.date_i18n( $date_format, strtotime( $date ) ).'.</p><p style="margin: 0 0 16px;">'.__( 'This is an automatically generated email from the website.', 'course-booking-system' ).'</p>';
 				$headers = array( 'From: '.$blog_title.' <'.$admin_email.'>', 'Content-Type: text/html; charset=UTF-8' );
 
 				wp_mail( $to, esc_html( $subject ), cbs_email_template( $subject, $body ), $headers );
 
 				// Email to user
-				$to = $user_info->first_name.' '.$user_info->last_name.' <'.$user_info->user_email.'>';
+				$to = cbs_get_email_recipient( $user_info );
 				$body = '<p style="margin: 0 0 16px;">'.__( 'Dear', 'course-booking-system' ).' '.$user_info->first_name.' '.$user_info->last_name.',</p><p style="margin: 0 0 16px;">'.__( 'You booked the course', 'course-booking-system' ).' "'.$course_post_title.'" '.__( 'from', 'course-booking-system' ).' '.cbs_get_time_formatted( $start, $end ).' '.__( 'on', 'course-booking-system' ).' '.date_i18n( $date_format, strtotime( $date ) ).'.</p><p style="margin: 0 0 16px;">'.__( 'You can see the courses you have booked in your account:', 'course-booking-system' ).' <a class="link" href="'.$account_url.'" style="font-weight: normal; text-decoration: underline; color: '.$woocommerce_email_base_color.';">'.$account_url.'</a></p><p style="margin: 0 0 16px;">'.__( 'This is an automatically generated email from the website.', 'course-booking-system' ).'</p><p style="margin: 0 0 16px;">'.__( 'Your team from', 'course-booking-system' ).' '.$blog_title.'</p>';
 				$headers = array( 'From: '.$blog_title.' <'.$admin_email.'>', 'Content-Type: text/html; charset=UTF-8' );
 
@@ -240,14 +240,14 @@ function cbs_action_booking( $custom_user_id ) {
 					$subject = __( 'Course booking on', 'course-booking-system' ).' '.date_i18n( $date_format, strtotime( $date ) );
 
 					// Email to trainer
-					$to = $trainer_info->first_name.' '.$trainer_info->last_name.' <'.$trainer_info->user_email.'>';
+					$to = cbs_get_email_recipient( $trainer_info );
 					$body = '<p style="margin: 0 0 16px;">'.__( 'Dear', 'course-booking-system' ).' '.$trainer_info->first_name.' '.$trainer_info->last_name.',</p><p style="margin: 0 0 16px;">'.$user_info->first_name.' '.$user_info->last_name.' '.__( 'booked the course', 'course-booking-system' ).' "'.$course_post_title.'" '.__( 'from', 'course-booking-system' ).' '.cbs_get_time_formatted( $start, $end ).' '.__( 'on', 'course-booking-system' ).' '.date_i18n( $date_format, strtotime( $date ) ).'.</p><p style="margin: 0 0 16px;">'.__( 'This is an automatically generated email from the website.', 'course-booking-system' ).'</p>';
 					$headers = array( 'From: '.$blog_title.' <'.$admin_email.'>', 'Content-Type: text/html; charset=UTF-8' );
 
 					wp_mail( $to, esc_html( $subject ), cbs_email_template( $subject, $body ), $headers );
 
 					// Email to user
-					$to = $user_info->first_name.' '.$user_info->last_name.' <'.$user_info->user_email.'>';
+					$to = cbs_get_email_recipient( $user_info );
 					$body = '<p style="margin: 0 0 16px;">'.__( 'Dear', 'course-booking-system' ).' '.$user_info->first_name.' '.$user_info->last_name.',</p><p style="margin: 0 0 16px;">'.__( 'You booked the course', 'course-booking-system' ).' "'.$course_post_title.'" '.__( 'from', 'course-booking-system' ).' '.cbs_get_time_formatted( $start, $end ).' '.__( 'on', 'course-booking-system' ).' '.date_i18n( $date_format, strtotime( $date ) ).'.</p><p style="margin: 0 0 16px;">'.__( 'You can see the courses you have booked in your account:', 'course-booking-system' ).' <a class="link" href="'.$account_url.'" style="font-weight: normal; text-decoration: underline; color: '.$woocommerce_email_base_color.';">'.$account_url.'</a></p><p style="margin: 0 0 16px;">'.__( 'This is an automatically generated email from the website.', 'course-booking-system' ).'</p><p style="margin: 0 0 16px;">'.__( 'Your team from', 'course-booking-system' ).' '.$blog_title.'</p>';
 					$headers = array( 'From: '.$blog_title.' <'.$admin_email.'>', 'Content-Type: text/html; charset=UTF-8' );
 
@@ -344,6 +344,7 @@ function cbs_action_booking_delete() {
 	if ( $attendance <= 2 ) // Send booking emails always if the attendance is 2 or lower
 		$email_booking = 1;
 
+	$deleted = false;
 	if ( is_user_logged_in() && !empty( $user_id ) && ( get_current_user_id() == $user_id || in_array( reset( $current_user->roles ), $roles ) ) ) {
 
 		// Delete the booking first and act only if a row was really removed, so a double request cannot credit a card twice
@@ -399,14 +400,14 @@ function cbs_action_booking_delete() {
 					$subject = __( 'Course reversion on', 'course-booking-system' ).' '.date_i18n( $date_format, strtotime( $date ) );
 
 					// Email to trainer
-					$to = $trainer_info->first_name.' '.$trainer_info->last_name.' <'.$trainer_info->user_email.'>';
+					$to = cbs_get_email_recipient( $trainer_info );
 					$body = '<p style="margin: 0 0 16px;">'.__( 'Dear', 'course-booking-system' ).' '.$trainer_info->first_name.' '.$trainer_info->last_name.',</p><p style="margin: 0 0 16px;">'.$user_info->first_name.' '.$user_info->last_name.' '.__( 'reversed the course', 'course-booking-system' ).' "'.$course_post_title.'" '.__( 'from', 'course-booking-system' ).' '.cbs_get_time_formatted( $start, $end ).' '.__( 'on', 'course-booking-system' ).' '.date_i18n( $date_format, strtotime( $date ) ).'.</p><p style="margin: 0 0 16px;">'.__( 'The booking was reversed successfully. A credit has been added to the card.', 'course-booking-system' ).'</p><p style="margin: 0 0 16px;">'.__( 'This is an automatically generated email from the website.', 'course-booking-system' ).'</p>';
 					$headers = array( 'From: '.$blog_title.' <'.$admin_email.'>', 'Content-Type: text/html; charset=UTF-8' );
 
 					wp_mail( $to, esc_html( $subject ), cbs_email_template( $subject, $body ), $headers );
 
 					// Email to user
-					$to = $user_info->first_name.' '.$user_info->last_name.' <'.$user_info->user_email.'>';
+					$to = cbs_get_email_recipient( $user_info );
 					$body = '<p style="margin: 0 0 16px;">'.__( 'Dear', 'course-booking-system' ).' '.$user_info->first_name.' '.$user_info->last_name.',</p><p style="margin: 0 0 16px;">'.__( 'You reversed the course', 'course-booking-system' ).' "'.$course_post_title.'" '.__( 'from', 'course-booking-system' ).' '.cbs_get_time_formatted( $start, $end ).' '.__( 'on', 'course-booking-system' ).' '.date_i18n( $date_format, strtotime( $date ) ).'.</p><p style="margin: 0 0 16px;">'.__( 'The booking was reversed successfully. A credit has been added to the card.', 'course-booking-system' ).'</p><p style="margin: 0 0 16px;">'.__( 'Please book another course through your account:', 'course-booking-system' ).' <a class="link" href="'.$account_url.'" style="font-weight: normal; text-decoration: underline; color: '.$woocommerce_email_base_color.';">'.$account_url.'</a></p><p style="margin: 0 0 16px;">'.__( 'This is an automatically generated email from the website.', 'course-booking-system' ).'</p><p style="margin: 0 0 16px;">'.__( 'Your team from', 'course-booking-system' ).' '.$blog_title.'</p>';
 					$headers = array( 'From: '.$blog_title.' <'.$admin_email.'>', 'Content-Type: text/html; charset=UTF-8' );
 
@@ -430,14 +431,14 @@ function cbs_action_booking_delete() {
 					$subject = __( 'Course cancellation on', 'course-booking-system' ).' '.date_i18n( $date_format, strtotime( $date ) );
 
 					// Email to trainer
-					$to = $trainer_info->first_name.' '.$trainer_info->last_name.' <'.$trainer_info->user_email.'>';
+					$to = cbs_get_email_recipient( $trainer_info );
 					$body = '<p style="margin: 0 0 16px;">'.__( 'Dear', 'course-booking-system' ).' '.$trainer_info->first_name.' '.$trainer_info->last_name.',</p><p style="margin: 0 0 16px;">'.$user_info->first_name.' '.$user_info->last_name.' '.__( 'cancelled the course', 'course-booking-system' ).' "'.$course_post_title.'" '.__( 'from', 'course-booking-system' ).' '.cbs_get_time_formatted( $start, $end ).' '.__( 'on', 'course-booking-system' ).' '.date_i18n( $date_format, strtotime( $date ) ).'.</p><p style="margin: 0 0 16px;">'.__( 'This is an automatically generated email from the website.', 'course-booking-system' ).'</p>';
 					$headers = array( 'From: '.$blog_title.' <'.$admin_email.'>', 'Content-Type: text/html; charset=UTF-8' );
 
 					wp_mail( $to, esc_html( $subject ), cbs_email_template( $subject, $body ), $headers );
 
 					// Email to user
-					$to = $user_info->first_name.' '.$user_info->last_name.' <'.$user_info->user_email.'>';
+					$to = cbs_get_email_recipient( $user_info );
 					$body = '<p style="margin: 0 0 16px;">'.__( 'Dear', 'course-booking-system' ).' '.$user_info->first_name.' '.$user_info->last_name.',</p><p style="margin: 0 0 16px;">'.__( 'You cancelled the course', 'course-booking-system' ).' "'.$course_post_title.'" '.__( 'from', 'course-booking-system' ).' '.cbs_get_time_formatted( $start, $end ).' '.__( 'on', 'course-booking-system' ).' '.date_i18n( $date_format, strtotime( $date ) ).'.</p><p style="margin: 0 0 16px;">'.__( 'Thank you for canceling the course.', 'course-booking-system' ).'</p><p style="margin: 0 0 16px;">'.__( 'This is an automatically generated email from the website.', 'course-booking-system' ).'</p><p style="margin: 0 0 16px;">'.__( 'Your team from', 'course-booking-system' ).' '.$blog_title.'</p>';
 					$headers = array( 'From: '.$blog_title.' <'.$admin_email.'>', 'Content-Type: text/html; charset=UTF-8' );
 
@@ -453,7 +454,7 @@ function cbs_action_booking_delete() {
 
 					$to = $blog_title.' <'.$email_cancel_address.'>';
 					$body = '<p style="margin: 0 0 16px;">'.__( 'Dear', 'course-booking-system' ).' '.$blog_title.',</p><p style="margin: 0 0 16px;">'.$user_info->first_name.' '.$user_info->last_name.' '.__( 'cancelled the course', 'course-booking-system' ).' "'.$course_post_title.'" '.__( 'from', 'course-booking-system' ).' '.cbs_get_time_formatted( $start, $end ).' '.__( 'on', 'course-booking-system' ).' '.date_i18n( $date_format, strtotime( $date ) ).'.</p><p style="margin: 0 0 16px;">'.__( 'This is an automatically generated email from the website.', 'course-booking-system' ).'</p>';
-					$headers = array( 'Cc: '.$trainer_info->first_name.' '.$trainer_info->last_name.' <'.$trainer_info->user_email.'>', 'From: '.$blog_title.' <'.$admin_email.'>', 'Content-Type: text/html; charset=UTF-8' );
+					$headers = array( 'Cc: '.cbs_get_email_recipient( $trainer_info ), 'From: '.$blog_title.' <'.$admin_email.'>', 'Content-Type: text/html; charset=UTF-8' );
 
 					wp_mail( $to, esc_html( $subject ), cbs_email_template( $subject, $body ), $headers );
 				}
@@ -462,13 +463,17 @@ function cbs_action_booking_delete() {
 		}
 	}
 
+	// Nothing was deleted, e.g. a request with an invented booking ID or for the booking of another customer: no mails to the customer and the waiting list
+	if ( !$deleted )
+		wp_die();
+
 	// Email for course reversion: Send an email to the customer if an admin reverses or cancels a course
 	if ( $email_deleting && get_current_user_id() != $user_id && in_array( reset( $current_user->roles ), $roles ) ) {
 		$user_info = get_userdata( $user_id );
 
 		$subject = __( 'Course cancellation on', 'course-booking-system' ).' '.date_i18n( $date_format, strtotime( $date ) );
 
-		$to = $user_info->first_name.' '.$user_info->last_name.' <'.$user_info->user_email.'>';
+		$to = cbs_get_email_recipient( $user_info );
 		$body = '<p style="margin: 0 0 16px;">'.__( 'Dear', 'course-booking-system' ).' '.$user_info->first_name.' '.$user_info->last_name.',</p><p style="margin: 0 0 16px;">'.__( 'Your booked course', 'course-booking-system' ).' "'.$course_post_title.'" '.__( 'from', 'course-booking-system' ).' '.cbs_get_time_formatted( $start, $end ).' '.__( 'on', 'course-booking-system' ).' '.date_i18n( $date_format, strtotime( $date ) ).' '.__( 'has been cancelled', 'course-booking-system' ).'.</p><p style="margin: 0 0 16px;">'.__( 'Please book another course through your account:', 'course-booking-system' ).' <a class="link" href="'.$account_url.'" style="font-weight: normal; text-decoration: underline; color: '.$woocommerce_email_base_color.';">'.$account_url.'</a></p><p style="margin: 0 0 16px;">'.__( 'Your team from', 'course-booking-system' ).' '.$blog_title.'</p>';
 		$headers = array( 'From: '.$blog_title.' <'.$admin_email.'>', 'Content-Type: text/html; charset=UTF-8' );
 
@@ -495,7 +500,7 @@ function cbs_action_booking_delete() {
 			}
 
 			$user_info = get_userdata( $waitlist->user_id );
-			$to = $user_info->first_name.' '.$user_info->last_name.' <'.$user_info->user_email.'>';
+			$to = cbs_get_email_recipient( $user_info );
 			$subject = $subject.' '.date_i18n( $date_format, strtotime( $date ) );
 			$body = '<p style="margin: 0 0 16px;">'.__( 'Dear', 'course-booking-system' ).' '.$user_info->display_name.',</p><p style="margin: 0 0 16px;">'.__( 'We are happy to inform you that a place has become available in the course', 'course-booking-system' ).' "'.$course_post_title.'" '.__( 'from', 'course-booking-system' ).' '.cbs_get_time_formatted( $start, $end ).' '.__( 'on', 'course-booking-system' ).' '.date_i18n( $date_format, strtotime( $date ) ).'.</p><p style="margin: 0 0 16px;">'.$content.' <a class="link" href="'.$account_url.'" style="font-weight: normal; text-decoration: underline; color: '.$woocommerce_email_base_color.';">'.$account_url.'</a></p><p style="margin: 0 0 16px;">'.__( 'We look forward to you.', 'course-booking-system' ).'</p><p style="margin: 0 0 16px;">'.__( 'Your team from', 'course-booking-system' ).' '.$blog_title.'</p>';
 			$headers = array( 'From: '.$blog_title.' <'.$admin_email.'>', 'Content-Type: text/html; charset=UTF-8' );
@@ -576,6 +581,7 @@ function cbs_action_abo_delete() {
 	$email_waitlist = get_option( 'course_booking_system_email_waitlist' );
 	$email_waitlist_address = get_option( 'course_booking_system_email_waitlist_address' );
 
+	$cancelled = false;
 	if ( is_user_logged_in() && !empty( $user_id ) && ( get_current_user_id() == $user_id || in_array( reset( $current_user->roles ), $roles ) ) ) {
 		if ( $price_level == 5 ) {
 			$card_name = 'card_5';
@@ -608,6 +614,7 @@ function cbs_action_abo_delete() {
 
 			update_user_meta( $user_id, 'abo_alternate', $abo_alternate );
 			$abo_alternate = explode( ',', $abo_alternate );
+			$cancelled = true;
 
 			$deleting_in_advance  = get_option( 'course_booking_system_deleting_in_advance' );
 			$abo_alternate_option = get_option( 'course_booking_system_abo_alternate' );
@@ -649,13 +656,17 @@ function cbs_action_abo_delete() {
 		}
 	}
 
+	// Nothing was cancelled, e.g. a request for the subscription of another customer or a date cancelled before: no mails to the customer and the waiting list
+	if ( !$cancelled )
+		wp_die();
+
 	// Email for course reversion: Send an email to the customer if an admin reverses or cancels a course
-	if ( $email_deleting && get_current_user_id() != $user_id ) {
+	if ( $email_deleting && get_current_user_id() != $user_id && in_array( reset( $current_user->roles ), $roles ) ) {
 		$user_info = get_userdata( $user_id );
 
 		$subject = __( 'Course cancellation on', 'course-booking-system' ).' '.date_i18n( $date_format, strtotime( $date ) );
 
-		$to = $user_info->first_name.' '.$user_info->last_name.' <'.$user_info->user_email.'>';
+		$to = cbs_get_email_recipient( $user_info );
 		$body = '<p style="margin: 0 0 16px;">'.__( 'Dear', 'course-booking-system' ).' '.$user_info->first_name.' '.$user_info->last_name.',</p><p style="margin: 0 0 16px;">'.__( 'Your booked course', 'course-booking-system' ).' "'.$course_post_title.'" '.__( 'from', 'course-booking-system' ).' '.cbs_get_time_formatted( $start, $end ).' '.__( 'on', 'course-booking-system' ).' '.date_i18n( $date_format, strtotime( $date ) ).' '.__( 'has been cancelled', 'course-booking-system' ).'.</p><p style="margin: 0 0 16px;">'.__( 'Please book another course through your account:', 'course-booking-system' ).' <a class="link" href="'.$account_url.'" style="font-weight: normal; text-decoration: underline; color: '.$woocommerce_email_base_color.';">'.$account_url.'</a></p><p style="margin: 0 0 16px;">'.__( 'Your team from', 'course-booking-system' ).' '.$blog_title.'</p>';
 		$headers = array( 'From: '.$blog_title.' <'.$admin_email.'>', 'Content-Type: text/html; charset=UTF-8' );
 
@@ -673,7 +684,7 @@ function cbs_action_abo_delete() {
 		$waitlists = $wpdb->get_results( $wpdb->prepare( "SELECT user_id FROM {$wpdb->prefix}cbs_waitlists WHERE course_id = %d AND date = %s", array( $course_id, $date ) ) );
 		foreach ( $waitlists as $waitlist ) {
 			$user_info = get_userdata( $waitlist->user_id );
-			$to = $user_info->first_name.' '.$user_info->last_name.' <'.$user_info->user_email.'>';
+			$to = cbs_get_email_recipient( $user_info );
 			$body = '<p style="margin: 0 0 16px;">'.__( 'Dear', 'course-booking-system' ).' '.$user_info->display_name.',</p><p style="margin: 0 0 16px;">'.__( 'We are happy to inform you that a place has become available in the course', 'course-booking-system' ).' "'.$course_post_title.'" '.__( 'from', 'course-booking-system' ).' '.cbs_get_time_formatted( $start, $end ).' '.__( 'on', 'course-booking-system' ).' '.date_i18n( $date_format, strtotime( $date ) ).'.</p><p style="margin: 0 0 16px;">'.$content.' <a class="link" href="'.$account_url.'" style="font-weight: normal; text-decoration: underline; color: '.$woocommerce_email_base_color.';">'.$account_url.'</a></p><p style="margin: 0 0 16px;">'.__( 'We look forward to you.', 'course-booking-system' ).'</p><p style="margin: 0 0 16px;">'.__( 'Your team from', 'course-booking-system' ).' '.$blog_title.'</p>';
 			$headers = array( 'From: '.$blog_title.' <'.$admin_email.'>', 'Content-Type: text/html; charset=UTF-8' );
 
@@ -701,7 +712,23 @@ function cbs_action_waitlist() {
 	if ( empty( $course_id ) || empty( $date ) || empty( $user_id ) || !is_user_logged_in() || !current_user_can( 'read' ) || empty( $_REQUEST['nonce'] ) || !wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['nonce'] ) ), 'ajax-nonce' ) )
 		wp_die( esc_html__( 'Nonce is not valid.', 'course-booking-system' ) );
 
+	// Course managers may put customers on the list for any date. Everybody else gets the rules of the single course view, because a request can carry any course and date.
+	if ( !in_array( reset( $current_user->roles ), $roles ) ) {
+		$courses = cbs_get_courses( array(
+			'id' => $course_id
+		) );
+		if ( empty( $courses ) || !empty( cbs_get_booking_error( reset( $courses ), $date, false ) ) )
+			wp_die( esc_html__( 'Nonce is not valid.', 'course-booking-system' ) );
+	}
+
 	if ( is_user_logged_in() && !empty( $user_id ) && ( get_current_user_id() == $user_id || in_array( reset( $current_user->roles ), $roles ) ) ) {
+		// Once per course date: the course view hides the button for customers on the list, but a request can be sent without it
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		if ( $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}cbs_waitlists WHERE course_id = %d AND date = %s AND user_id = %d", array( $course_id, $date, $user_id ) ) ) ) {
+			wc_print_notice( esc_html__( 'You are entered in the waiting list for this course.', 'course-booking-system' ), 'notice' );
+			wp_die();
+		}
+
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 		$wpdb->insert(
 			$wpdb->prefix.'cbs_waitlists',
@@ -925,6 +952,14 @@ function cbs_action_subscription() {
 		wp_die( esc_html__( 'Nonce is not valid.', 'course-booking-system' ) );
 
 	$user_id = get_current_user_id();
+
+	// The account offers weekly courses of the price level of the subscription only, but a request can carry any course
+	$courses = cbs_get_courses( array( 'id' => $abo_course ) );
+	$course = reset( $courses );
+	$subscription_price_level = cbs_get_subscription_price_level( $user_id );
+	if ( empty( $course ) || $course->day == 99 || ( !empty( $subscription_price_level ) && get_post_meta( $course->post_id, 'price_level', true ) != $subscription_price_level ) )
+		wp_die( esc_html__( 'Nonce is not valid.', 'course-booking-system' ) );
+
 	update_user_meta( $user_id, 'abo_course', $abo_course );
 
 	wc_print_notice( esc_html__( 'Subscription course saved successfully.', 'course-booking-system' ), 'success' );

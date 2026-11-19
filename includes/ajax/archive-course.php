@@ -30,6 +30,9 @@ $date = !empty( $_REQUEST['date'] ) ? sanitize_text_field( wp_unslash( $_REQUEST
 $courses = cbs_get_courses( array(
 	'id' => $course_id
 ) );
+if ( empty( $courses ) )
+	return;
+
 $post_id = reset( $courses )->post_id;
 $day = reset( $courses )->day;
 $start = reset( $courses )->start;

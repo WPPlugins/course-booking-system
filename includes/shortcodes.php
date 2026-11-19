@@ -166,7 +166,7 @@ function cbs_shortcode_timetable( $atts = array(), $date = '' ) {
 										$abo_expire = get_the_author_meta( 'abo_expire', $abo->user_id );
 										$abo_alternate = get_the_author_meta( 'abo_alternate', $abo->user_id );
 										$abo_alternate = explode( ',', $abo_alternate );
-										if ( $abo_start <= $course->date && $abo_expire >= $course->date && !in_array( $course->date, $abo_alternate ) )
+										if ( $abo_start <= gmdate( 'Y-m-d', strtotime( $day ) ) && $abo_expire >= gmdate( 'Y-m-d', strtotime( $day ) ) && !in_array( gmdate( 'Y-m-d', strtotime( $day ) ), $abo_alternate ) )
 											$tags .= $user_info->first_name.' '.$user_info->last_name.',';
 									endforeach;
 

@@ -874,6 +874,8 @@ function cbs_modify_user_table_row( $val, $column_name, $user_id ) {
 		case 'expire_2' :
 			if ( !empty( get_the_author_meta( 'expire_2', $user_id ) ) )
 				return date_i18n( $date_format, strtotime( get_the_author_meta( 'expire_2', $user_id ) ) );
+			else
+				return;
 		case 'card_3' :
 			return get_the_author_meta( 'card_3', $user_id );
 		case 'expire_3' :

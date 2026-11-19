@@ -4,7 +4,7 @@ Tags: course booking system, courses, booking system, accessible, accessibility 
 Requires at least: 5.9
 Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 7.1.2
+Stable tag: 7.1.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -58,7 +58,9 @@ This plugin is made in Germany in the European Union, and we make every effort t
 
 * As the website operator, you are responsible for protecting your customers' personal data. Please take appropriate technical and organisational measures to keep that data safe.
 * Adjust your privacy policy where necessary, in particular for account registration and purchases.
-* Add the essential or functional cookie "last-course-visited" to your cookie list. This cookie stores the last course visited, allowing the booking process to continue from that exact point after a ticket purchase. The cookie's path is /, its lifespan is 1 hour, and its type is HTTP.
+* Add the essential or functional cookie "last-course-visited" to your cookie list. This cookie stores the last course visited, allowing the booking process to continue from that exact point after a ticket purchase. The cookie's path is /, its lifespan is 1 hour, it is HttpOnly and, on HTTPS sites, Secure.
+* If SMS notifications are enabled, phone numbers and message texts are sent by email to the SMS service SMS Point. Mention this service in your privacy policy.
+* Users with the contributor role manage customers and therefore see their profiles and orders.
 * Further adjustments may be necessary.
 
 == Frequently Asked Questions ==
@@ -113,10 +115,20 @@ Plugin bundles the following third-party resources:
 
 == Changelog ==
 
+= 7.1.3 =
+* Security: cancellation requests without a valid booking or subscription no longer send mails, and the subscription course must match the price level of the subscription.
+* Security: cards and subscriptions are redeemed once per purchase, even without a download limit.
+* Security: bookings and waiting list entries are only accepted for the dates the course view offers.
+* Tweak: one waiting list entry per course date
+* Tweak: Cookie "last-course-visited" with HttpOnly and Secure.
+* Tweak: orders are only completed automatically if no product has to be shipped.
+* Fix: card expiry extension on automatic course cancellation, user list column of card 2, messages for invalid download links.
+* Personal data of the plugin can be included in the WordPress export and erase tools, the customer search on course pages no longer contains email addresses.
+
 = 7.1.2 =
 * Fix: Linked Video products.
-* Fix: Courses with many time slots could not be saved.
-* Compatibility for users in different time zones. Special characters in calendar entries and the same course date is no longer added twice.
+* Fix: Courses with many time slots could not be saved. Special characters in calendar entries and the same course date is no longer added twice.
+* Compatibility for users in different time zones.
 * Compatibility for latest WooCommerce version.
 
 = 7.1.1 =

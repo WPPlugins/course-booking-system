@@ -43,6 +43,7 @@ $wpdb->delete( $wpdb->usermeta, array( 'meta_key' => 'card_4' ), array( '%s' ) )
 $wpdb->delete( $wpdb->usermeta, array( 'meta_key' => 'expire_4' ), array( '%s' ) );
 $wpdb->delete( $wpdb->usermeta, array( 'meta_key' => 'card_5' ), array( '%s' ) );
 $wpdb->delete( $wpdb->usermeta, array( 'meta_key' => 'expire_5' ), array( '%s' ) );
+$wpdb->delete( $wpdb->usermeta, array( 'meta_key' => 'abo_price_level' ), array( '%s' ) );
 // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 
 flush_rewrite_rules();

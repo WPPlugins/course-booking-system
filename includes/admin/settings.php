@@ -1,6 +1,14 @@
 <?php
 if ( !defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
+// Sanitizes every setting. Texts may contain HTML, so users who are not allowed to post unfiltered HTML (e.g. site administrators of a multisite network) get the filter of post content.
+function course_booking_system_callback( $value ) {
+	if ( current_user_can( 'unfiltered_html' ) )
+		return $value;
+
+	return map_deep( $value, 'wp_kses_post' );
+}
+
 function cbs_register_settings() {
 	add_option( 'course_booking_system_intro', __( 'We attach great importance to good quality within the courses. Therefore, our courses only take place with a limited number of participants. Here you can see the current occupancy of this course and register for these courses. Book this course now. Choose your desired date below and book the course. In order to book a course you need to have an account with a valid card.', 'course-booking-system' ) );
 	register_setting( 'course_booking_system_options_group_general', 'course_booking_system_intro', 'course_booking_system_callback' );
@@ -687,8 +695,8 @@ function cbs_woocommerce_render_options_page() {
 				<tr>
 					<th><label><?php esc_html_e( 'Auto-complete order', 'course-booking-system' ); ?></label></th>
 					<td>
-						<input type="checkbox" name="course_booking_system_woocommerce_auto_complete_order" id="course_booking_system_woocommerce_auto_complete_order" value="1" <?php echo get_option( 'course_booking_system_woocommerce_auto_complete_order' ) ? 'checked="checked"' : ''; ?> /><?php esc_html_e( 'Complete WooCommerce orders automatically', 'course-booking-system' ); ?><br />
-						<p class="description"><?php esc_html_e( 'If you choose this option, all WooCommerce orders are automatically set to "completed" so that the purchased card can be redeemed automatically and the customer can book a course with the card immediately after purchase.', 'course-booking-system' ); ?></p>
+						<input type="checkbox" name="course_booking_system_woocommerce_auto_complete_order" id="course_booking_system_woocommerce_auto_complete_order" value="1" <?php echo get_option( 'course_booking_system_woocommerce_auto_complete_order' ) ? 'checked="checked"' : ''; ?> /><?php esc_html_e( 'Complete WooCommerce orders without shipping automatically', 'course-booking-system' ); ?><br />
+						<p class="description"><?php esc_html_e( 'If you choose this option, WooCommerce orders that do not require shipping are automatically set to "completed" so that the purchased card can be redeemed automatically and the customer can book a course with the card immediately after purchase. Orders with products to be shipped keep their status.', 'course-booking-system' ); ?></p>
 					</td>
 				</tr>
 				<tr>

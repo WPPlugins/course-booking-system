@@ -13,6 +13,13 @@ $abo_expire = get_the_author_meta( 'abo_expire', $user_id );
 $abo_course = get_the_author_meta( 'abo_course', $user_id );
 $abo_course_2 = get_the_author_meta( 'abo_course_2', $user_id );
 $abo_course_3 = get_the_author_meta( 'abo_course_3', $user_id );
+$abo_course_4 = get_the_author_meta( 'abo_course_4', $user_id );
+$abo_course_5 = get_the_author_meta( 'abo_course_5', $user_id );
+$abo_course_6 = get_the_author_meta( 'abo_course_6', $user_id );
+$abo_course_7 = get_the_author_meta( 'abo_course_7', $user_id );
+$abo_course_8 = get_the_author_meta( 'abo_course_8', $user_id );
+$abo_course_9 = get_the_author_meta( 'abo_course_9', $user_id );
+$abo_course_10 = get_the_author_meta( 'abo_course_10', $user_id );
 $abo_alternate = get_the_author_meta( 'abo_alternate', $user_id );
 $abo_alternate = explode( ',', $abo_alternate );
 
@@ -86,6 +93,97 @@ if ( $abo || $abo_expire >= gmdate( 'Y-m-d' ) ) {
 			}
 
 			$status .= ' '.__( 'and a subscription to the course', 'course-booking-system' ).' "<strong>'.$post_title_3.', '.cbs_get_weekday( $day_3 ).', '.cbs_get_time_formatted( $start_3, $end_3 ).'</strong>"';
+		} if ( !empty( $abo_course_4 ) ) {
+			$courses_4 = cbs_get_courses( array(
+				'id' => $abo_course_4
+			) );
+			foreach ( $courses_4 as $course_4 ) {
+				$post_title_4 = $course_4->post_title;
+				$post_id_4    = $course_4->post_id;
+				$day_4        = $course_4->day;
+				$start_4      = $course_4->start;
+				$end_4        = $course_4->end;
+			}
+
+			$status .= ' '.__( 'and a subscription to the course', 'course-booking-system' ).' "<strong>'.$post_title_4.', '.cbs_get_weekday( $day_4 ).', '.cbs_get_time_formatted( $start_4, $end_4 ).'</strong>"';
+		} if ( !empty( $abo_course_5 ) ) {
+			$courses_5 = cbs_get_courses( array(
+				'id' => $abo_course_5
+			) );
+			foreach ( $courses_5 as $course_5 ) {
+				$post_title_5 = $course_5->post_title;
+				$post_id_5    = $course_5->post_id;
+				$day_5        = $course_5->day;
+				$start_5      = $course_5->start;
+				$end_5        = $course_5->end;
+			}
+
+			$status .= ' '.__( 'and a subscription to the course', 'course-booking-system' ).' "<strong>'.$post_title_5.', '.cbs_get_weekday( $day_5 ).', '.cbs_get_time_formatted( $start_5, $end_5 ).'</strong>"';
+		} if ( !empty( $abo_course_6 ) ) {
+			$courses_6 = cbs_get_courses( array(
+				'id' => $abo_course_6
+			) );
+			foreach ( $courses_6 as $course_6 ) {
+				$post_title_6 = $course_6->post_title;
+				$post_id_6    = $course_6->post_id;
+				$day_6        = $course_6->day;
+				$start_6      = $course_6->start;
+				$end_6        = $course_6->end;
+			}
+
+			$status .= ' '.__( 'and a subscription to the course', 'course-booking-system' ).' "<strong>'.$post_title_6.', '.cbs_get_weekday( $day_6 ).', '.cbs_get_time_formatted( $start_6, $end_6 ).'</strong>"';
+		} if ( !empty( $abo_course_7 ) ) {
+			$courses_7 = cbs_get_courses( array(
+				'id' => $abo_course_7
+			) );
+			foreach ( $courses_7 as $course_7 ) {
+				$post_title_7 = $course_7->post_title;
+				$post_id_7    = $course_7->post_id;
+				$day_7        = $course_7->day;
+				$start_7      = $course_7->start;
+				$end_7        = $course_7->end;
+			}
+
+			$status .= ' '.__( 'and a subscription to the course', 'course-booking-system' ).' "<strong>'.$post_title_7.', '.cbs_get_weekday( $day_7 ).', '.cbs_get_time_formatted( $start_7, $end_7 ).'</strong>"';
+		} if ( !empty( $abo_course_8 ) ) {
+			$courses_8 = cbs_get_courses( array(
+				'id' => $abo_course_8
+			) );
+			foreach ( $courses_8 as $course_8 ) {
+				$post_title_8 = $course_8->post_title;
+				$post_id_8    = $course_8->post_id;
+				$day_8        = $course_8->day;
+				$start_8      = $course_8->start;
+				$end_8        = $course_8->end;
+			}
+
+			$status .= ' '.__( 'and a subscription to the course', 'course-booking-system' ).' "<strong>'.$post_title_8.', '.cbs_get_weekday( $day_8 ).', '.cbs_get_time_formatted( $start_8, $end_8 ).'</strong>"';
+		} if ( !empty( $abo_course_9 ) ) {
+			$courses_9 = cbs_get_courses( array(
+				'id' => $abo_course_9
+			) );
+			foreach ( $courses_9 as $course_9 ) {
+				$post_title_9 = $course_9->post_title;
+				$post_id_9    = $course_9->post_id;
+				$day_9        = $course_9->day;
+				$start_9      = $course_9->start;
+				$end_9        = $course_9->end;
+			}
+
+			$status .= ' '.__( 'and a subscription to the course', 'course-booking-system' ).' "<strong>'.$post_title_9.', '.cbs_get_weekday( $day_9 ).', '.cbs_get_time_formatted( $start_9, $end_9 ).'</strong>"';
+		} if ( !empty( $abo_course_10 ) ) {
+			$courses_10 = cbs_get_courses( array(
+				'id' => $abo_course_10
+			) );
+			foreach ( $courses_10 as $course_10 ) {
+				$post_title_10 = $course_10->post_title;
+				$post_id_10    = $course_10->post_id;
+				$day_10        = $course_10->day;
+				$start_10      = $course_10->start;
+				$end_10        = $course_10->end;
+			}
+
+			$status .= ' '.__( 'and a subscription to the course', 'course-booking-system' ).' "<strong>'.$post_title_10.', '.cbs_get_weekday( $day_10 ).', '.cbs_get_time_formatted( $start_10, $end_10 ).'</strong>"';
 		}
 
 		$status .= '<span class="expiry">, '.__( 'valid until', 'course-booking-system' ).' '.date_i18n( $date_format, strtotime( $abo_expire ) ).'</span>.</p>';

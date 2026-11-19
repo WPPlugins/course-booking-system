@@ -54,6 +54,7 @@ if ( !empty( $subscription_start ) ) {
 	endif;
 }
 update_user_meta( $user_id, 'abo_expire', $abo_expire );
+update_user_meta( $user_id, 'abo_price_level', $subscription_price_level ); // The account and the course choice limit the subscription to courses of this price level
 
 // Extend card expiry date
 $card_names   = array( 1 => 'card', 2 => 'card_2', 3 => 'card_3', 4 => 'card_4', 5 => 'card_5' );

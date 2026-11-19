@@ -134,7 +134,6 @@ function cbs_get_courses( $args = array() ) {
 		$courses = wp_cache_get( $cache_key );
 
 		if ( false === $courses ) {
-			// $courses = $wpdb->get_results( "SELECT {$wpdb->prefix}cbs_data.id AS id, post_id, post_title, day, date, start, end, user_id FROM $wpdb->posts JOIN {$wpdb->prefix}cbs_data ON $wpdb->posts.ID = {$wpdb->prefix}cbs_data.post_id WHERE $post_status ORDER BY day,start" );
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 			$courses = $wpdb->get_results( $wpdb->prepare( "SELECT {$wpdb->prefix}cbs_data.id AS id, post_id, post_title, day, date, start, end, user_id FROM $wpdb->posts JOIN {$wpdb->prefix}cbs_data ON $wpdb->posts.ID = {$wpdb->prefix}cbs_data.post_id WHERE (post_status = %s OR 1 = %d) ORDER BY day,start", array( $post_status_value, $post_status ) ) );
 			wp_cache_set( $cache_key, $courses );
@@ -164,7 +163,6 @@ function cbs_get_courses( $args = array() ) {
 		$courses = wp_cache_get( $cache_key );
 
 		if ( false === $courses ) {
-			// $courses = $wpdb->get_results( $wpdb->prepare( "SELECT {$wpdb->prefix}cbs_data.id AS id, post_id, post_title, day, date, start, end, user_id FROM $wpdb->posts JOIN {$wpdb->prefix}cbs_data ON $wpdb->posts.ID = {$wpdb->prefix}cbs_data.post_id LEFT JOIN $wpdb->term_relationships ON $wpdb->posts.ID = $wpdb->term_relationships.object_id LEFT JOIN $wpdb->term_taxonomy USING(term_taxonomy_id) WHERE $post_status AND (day = %d OR date = %s) AND {$wpdb->prefix}cbs_data.post_id = %d ".$category." ".$time." GROUP BY id ORDER BY start,post_title", array( $day, $date, $post_id ) ) );
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			$courses = $wpdb->get_results( $wpdb->prepare( "SELECT {$wpdb->prefix}cbs_data.id AS id, post_id, post_title, day, date, start, end, user_id FROM $wpdb->posts JOIN {$wpdb->prefix}cbs_data ON $wpdb->posts.ID = {$wpdb->prefix}cbs_data.post_id LEFT JOIN $wpdb->term_relationships ON $wpdb->posts.ID = $wpdb->term_relationships.object_id LEFT JOIN $wpdb->term_taxonomy USING(term_taxonomy_id) WHERE (post_status = %s OR 1 = %d) AND (day = %d OR date = %s) AND {$wpdb->prefix}cbs_data.post_id = %d {$category} {$time} GROUP BY id ORDER BY start,post_title", array( $post_status_value, $post_status, $day, $date, $post_id ) ) );
 			wp_cache_set( $cache_key, $courses );
@@ -180,7 +178,6 @@ function cbs_get_courses( $args = array() ) {
 		$courses = wp_cache_get( $cache_key );
 
 		if ( false === $courses ) {
-			// $courses = $wpdb->get_results( $wpdb->prepare( "SELECT {$wpdb->prefix}cbs_data.id AS id, post_id, post_title, day, date, start, end, user_id FROM $wpdb->posts JOIN {$wpdb->prefix}cbs_data ON $wpdb->posts.ID = {$wpdb->prefix}cbs_data.post_id LEFT JOIN $wpdb->term_relationships ON $wpdb->posts.ID = $wpdb->term_relationships.object_id LEFT JOIN $wpdb->term_taxonomy USING(term_taxonomy_id) WHERE $post_status AND (day = %d OR date = %s) ".$category." ".$time." GROUP BY id ORDER BY start,post_title", array( $day, $date ) ) );
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			$courses = $wpdb->get_results( $wpdb->prepare( "SELECT {$wpdb->prefix}cbs_data.id AS id, post_id, post_title, day, date, start, end, user_id FROM $wpdb->posts JOIN {$wpdb->prefix}cbs_data ON $wpdb->posts.ID = {$wpdb->prefix}cbs_data.post_id LEFT JOIN $wpdb->term_relationships ON $wpdb->posts.ID = $wpdb->term_relationships.object_id LEFT JOIN $wpdb->term_taxonomy USING(term_taxonomy_id) WHERE (post_status = %s OR 1 = %d) AND (day = %d OR date = %s) {$category} {$time} GROUP BY id ORDER BY start,post_title", array( $post_status_value, $post_status, $day, $date ) ) );
 			wp_cache_set( $cache_key, $courses );
@@ -193,7 +190,6 @@ function cbs_get_courses( $args = array() ) {
 		$courses = wp_cache_get( $cache_key );
 
 		if ( false === $courses ) {
-			// $courses = $wpdb->get_results( "SELECT {$wpdb->prefix}cbs_data.id AS id, post_id, post_title, day, date, start, end, user_id FROM $wpdb->posts JOIN {$wpdb->prefix}cbs_data ON $wpdb->posts.ID = {$wpdb->prefix}cbs_data.post_id LEFT JOIN $wpdb->term_relationships ON $wpdb->posts.ID = $wpdb->term_relationships.object_id LEFT JOIN $wpdb->term_taxonomy USING(term_taxonomy_id) WHERE $post_status ".$category." ".$time." GROUP BY id ORDER BY day,date,start" );
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			$courses = $wpdb->get_results( $wpdb->prepare( "SELECT {$wpdb->prefix}cbs_data.id AS id, post_id, post_title, day, date, start, end, user_id FROM $wpdb->posts JOIN {$wpdb->prefix}cbs_data ON $wpdb->posts.ID = {$wpdb->prefix}cbs_data.post_id LEFT JOIN $wpdb->term_relationships ON $wpdb->posts.ID = $wpdb->term_relationships.object_id LEFT JOIN $wpdb->term_taxonomy USING(term_taxonomy_id) WHERE (post_status = %s OR 1 = %d) {$category} {$time} GROUP BY id ORDER BY day,date,start", array( $post_status_value, $post_status ) ) );
 			wp_cache_set( $cache_key, $courses );
@@ -390,8 +386,8 @@ function cbs_attendance( $course_id, $date, $echo = true ) {
 		$attendance_count += cbs_get_attendance_booking( $course_id, $date );
 
 	$total = intval( $attendance ) - intval( $attendance_count );
-	if ( $total < 0 )
-		$total = 0;
+	/* if ( $total < 0 )
+		$total = 0; */
 
 	if ( $total > 5 )
 		$content = __( 'Availability:', 'course-booking-system' ).' '.sprintf( __( 'more than 5', 'course-booking-system' ), ( intval( $attendance ) - intval( $attendance_count ) ) );
@@ -430,12 +426,40 @@ function cbs_is_abo_date( $user_id, $course, $date ) {
 	return cbs_is_course_date( $course, $date ) && get_the_author_meta( 'abo_start', $user_id ) <= $date && get_the_author_meta( 'abo_expire', $user_id ) >= $date;
 }
 
-// Why a customer cannot book the course on this date, or an empty string. These are the rules of the single course view: its buttons are only shown for bookable dates, but a booking request can be sent without them.
-function cbs_get_booking_error( $course, $date ) {
+// Price level of the subscription of the user: stored when a subscription is redeemed, for older subscriptions taken from the last order like the account did before. Empty if unknown.
+function cbs_get_subscription_price_level( $user_id ) {
+	$price_level = get_user_meta( $user_id, 'abo_price_level', true );
+	if ( !empty( $price_level ) || !class_exists( 'WC_Customer' ) )
+		return $price_level;
+
+	$order = ( new WC_Customer( $user_id ) )->get_last_order();
+	if ( $order )
+		foreach ( $order->get_items() as $item )
+			$price_level = get_post_meta( $item->get_product_id(), '_subscription_price_level', true );
+
+	return $price_level;
+}
+
+// Why a customer cannot book the course on this date, or an empty string. These are the rules of the single course view: its buttons are only shown for bookable dates, but a booking request can be sent without them. The waiting list is for full courses, so it skips the capacity.
+function cbs_get_booking_error( $course, $date, $capacity = true ) {
 	global $wpdb;
 
 	if ( !cbs_is_course_date( $course, $date ) || !empty( get_post_meta( $course->post_id, 'timetable_custom_url', true ) ) )
 		return __( 'Nonce is not valid.', 'course-booking-system' );
+
+	// Weekly courses are offered from the opening or their first date for the number of weeks set as booking in advance
+	$booking_in_advance = intval( apply_filters( 'cbs_booking_in_advance', get_option( 'course_booking_system_booking_in_advance' ) ) );
+	if ( $course->day != 99 && $booking_in_advance > 0 ) {
+		$opening    = get_option( 'course_booking_system_opening' );
+		$start_date = gmdate( 'Y-m-d' );
+		if ( !empty( $opening ) && $opening > $start_date )
+			$start_date = $opening;
+		elseif ( !empty( $course->date ) && $course->date > $start_date )
+			$start_date = $course->date;
+
+		if ( $date < $start_date || $date > gmdate( 'Y-m-d', strtotime( $start_date.' +'.$booking_in_advance.' weeks' ) ) )
+			return __( 'Nonce is not valid.', 'course-booking-system' );
+	}
 
 	if ( current_time( 'timestamp' ) > strtotime( $date.' '.$course->start.' +15 minutes' ) )
 		return __( 'The course is in the past and can no longer be booked.', 'course-booking-system' );
@@ -450,6 +474,9 @@ function cbs_get_booking_error( $course, $date ) {
 	$substitute_id = cbs_get_substitute_id( $course->id, $date );
 	if ( $substitute_id == 99999 || ( empty( $substitute_id ) && ( $course->user_id == 99999 || $course->user_id == -1 || empty( $course->user_id ) ) ) )
 		return __( 'Course is cancelled', 'course-booking-system' );
+
+	if ( !$capacity )
+		return '';
 
 	// Counted directly, the cached number could be outdated
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -550,6 +577,15 @@ function cbs_data_options_table_filter() {
 	);
 
 	return $allowed_html;
+}
+
+// Recipient of an email. wp_mail() splits the recipients at commas, so the name must not contain one: otherwise customers could add foreign addresses with their own name.
+function cbs_get_email_recipient( $user ) {
+	if ( !$user )
+		return '';
+
+	$name = trim( preg_replace( '/[,;<>"\s]+/', ' ', $user->first_name.' '.$user->last_name ) );
+	return $name.' <'.$user->user_email.'>';
 }
 
 function cbs_format_email_body_to_sms( $body ) {

@@ -483,35 +483,3 @@ function cbs_is_redemption_order( $order ) {
 
 	return !empty( $order_products ) && $cart_products == $order_products;
 }
-
-/* // Process the payment
-function cbs_process_redemption_payment(){
-	if ( $_POST['payment_method'] != 'redemption' )
-		return;
-
-	if ( !isset($_POST['transaction']) || empty($_POST['transaction']) )
-		wc_add_notice( esc_html__( 'Please add your transaction ID', 'course-booking-system' ), 'error' );
-}
-add_action( 'woocommerce_checkout_process', 'cbs_process_redemption_payment' );
-
-// Update the order meta with field value
-function cbs_redemption_payment_update_order_meta( $order_id ) {
-
-	if ( $_POST['payment_method'] != 'redemption' )
-		return;
-
-	$order = wc_get_order( $post_id );
-	$order->update_meta_data( 'transaction', $_POST['transaction'] );
-	$order->save();
-}
-add_action( 'woocommerce_checkout_update_order_meta', 'cbs_redemption_payment_update_order_meta' );
-
-// Display field value on the order edit page
-function cbs_redemption_checkout_field_display_admin_order_meta( $order ) {
-	$method = $order->get_meta( '_payment_method', true );
-	if ( $method != 'redemption' )
-		return;
-
-	echo '<p><strong>'.esc_html__( 'Transaction ID' ).':</strong> ' . $order->get_meta( 'transaction', true ) . '</p>';
-}
-add_action( 'woocommerce_admin_order_data_after_billing_address', 'cbs_redemption_checkout_field_display_admin_order_meta', 10, 1 ); */

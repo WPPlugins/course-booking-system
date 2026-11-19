@@ -33,6 +33,13 @@ function cbs_woocommerce_account_dashboard() {
 	$abo_course    = get_the_author_meta( 'abo_course', $user_id );
 	$abo_course_2  = get_the_author_meta( 'abo_course_2', $user_id );
 	$abo_course_3  = get_the_author_meta( 'abo_course_3', $user_id );
+	$abo_course_4  = get_the_author_meta( 'abo_course_4', $user_id );
+	$abo_course_5  = get_the_author_meta( 'abo_course_5', $user_id );
+	$abo_course_6  = get_the_author_meta( 'abo_course_6', $user_id );
+	$abo_course_7  = get_the_author_meta( 'abo_course_7', $user_id );
+	$abo_course_8  = get_the_author_meta( 'abo_course_8', $user_id );
+	$abo_course_9  = get_the_author_meta( 'abo_course_9', $user_id );
+	$abo_course_10 = get_the_author_meta( 'abo_course_10', $user_id );
 	$abo_alternate = get_the_author_meta( 'abo_alternate', $user_id );
 	$abo_alternate = explode( ',', $abo_alternate );
 
@@ -75,14 +82,7 @@ function cbs_woocommerce_account_dashboard() {
 					$price_levels[$course->id] = get_post_meta( $course->post_id, 'price_level', true );
 				}
 
-				$customer = new WC_Customer( $user_id );
-				$order = $customer->get_last_order();
-				if ( $order ) :
-					foreach ( $order->get_items() as $item_id => $item ) {
-						$product_id = $item->get_product_id();
-						$subscription_price_level = get_post_meta( $product_id, '_subscription_price_level', true );
-					}
-				endif;
+				$subscription_price_level = cbs_get_subscription_price_level( $user_id );
 				?>
 
 				<form>

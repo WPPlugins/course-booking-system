@@ -635,7 +635,7 @@ function cbs_options_product_tab_content() {
 				'desc_tip'		=> 'true',
 				'description'	=> __( 'Number of days the video will be available. Leave empty if you do not want the video to expire.', 'course-booking-system' ),
 				'type'			=> 'number',
-				'custom_attributes' => array( 'step' => '1', 'min' => '1', 'max' => '99999' )
+				'custom_attributes' => array( 'step' => '1', 'min' => '0', 'max' => '99999' ) // An empty field is saved as 0
 			) );
 
 			woocommerce_wp_text_input( array(
@@ -644,7 +644,7 @@ function cbs_options_product_tab_content() {
 				'desc_tip'		=> 'true',
 				'description'	=> __( 'This video can be redeemed with an existing card. Leave empty to not allow card redemption for this video.', 'course-booking-system' ),
 				'type'			=> 'number',
-				'custom_attributes' => array( 'step' => '1', 'min' => '1', 'max' => '5' )
+				'custom_attributes' => array( 'step' => '1', 'min' => '0', 'max' => '5' ) // An empty field is saved as 0
 			) );
 			?>
 		</div>
@@ -722,6 +722,7 @@ add_action( 'woocommerce_process_product_meta_subscription', 'cbs_save_custom_ta
 
 function cbs_save_custom_tab_field_video( $post_id ) {
 	if ( empty( $_POST['woocommerce_meta_nonce'] ) || !wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['woocommerce_meta_nonce'] ) ), 'woocommerce_save_data' ) )
+		return;
 
 	if ( isset( $_POST['_video_url'] ) )
 		update_post_meta( $post_id, '_video_url', sanitize_url( wp_unslash( $_POST['_video_url'] ) ) );

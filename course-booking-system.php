@@ -12,14 +12,14 @@
  * Plugin URI: https://commotion.online/en/individual-course-and-online-booking-system/
  * Description: Individual course booking system for specific needs. Works perfectly with WooCommerce.
  * Network: true
- * Version: 7.1.2
+ * Version: 7.1.3
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Requires Plugins: woocommerce
  * Requires at least: 5.9
  * Requires PHP: 7.0
  * WC requires at least: 5.7.0
- * WC tested up to: 11.2
+ * WC tested up to: 11.3
  * Author: ComMotion
  * Author URI: https://commotion.online/
  * Text Domain: course-booking-system
@@ -63,6 +63,7 @@ class course_booking_system {
 		require_once plugin_dir_path( __FILE__ ) . 'includes/cron.php';
 		require_once plugin_dir_path( __FILE__ ) . 'includes/permalinks.php';
 		require_once plugin_dir_path( __FILE__ ) . 'includes/api.php';
+		// require_once plugin_dir_path( __FILE__ ) . 'includes/privacy.php';
 
 		require_once plugin_dir_path( __FILE__ ) . 'includes/admin/user.php';
 		require_once plugin_dir_path( __FILE__ ) . 'includes/admin/single.php';
@@ -370,11 +371,11 @@ class course_booking_system {
 
 			$price_level_for_lower_course = get_option( 'course_booking_system_price_level_for_lower_course' );
 
+			// The list is part of every course page for course managers, so it holds no email addresses. Staff is listed on purpose, to book them like customers.
 			$args = array(
 				'fields' => array(
 					'ID',
-					'display_name',
-					'user_email'
+					'display_name'
 				)
 			);
 			$users = get_users( $args );
@@ -509,9 +510,9 @@ class course_booking_system {
 						} else if ( $free ) {
 							echo '<a href="#" class="action-booking" data-id="'.esc_attr( $course_id ).'" data-date="" data-user="'.esc_attr( $user->ID ).'">'.esc_html( $user_info->first_name.' '.$user_info->last_name ).'</a>';
 						} else if ( $flat /* && $flat_expire >= $date */ ) {
-							echo '<a href="#" class="action-booking" data-id="'.esc_attr( $course_id ).'" data-date="" data-user="'.esc_attr( $user->ID ).'" data-email="'.esc_html( $user->user_email ).'">'.esc_html( $user_info->first_name.' '.$user_info->last_name ).'<br>(<strong>'.esc_html__( 'Flatrate', 'course-booking-system' ).'</strong><span class="expiry"> '.esc_html__( 'valid until', 'course-booking-system' ).' '.esc_html( date_i18n( $date_format, strtotime( $flat_expire ) ) ).'</span>)</a>';
+							echo '<a href="#" class="action-booking" data-id="'.esc_attr( $course_id ).'" data-date="" data-user="'.esc_attr( $user->ID ).'">'.esc_html( $user_info->first_name.' '.$user_info->last_name ).'<br>(<strong>'.esc_html__( 'Flatrate', 'course-booking-system' ).'</strong><span class="expiry"> '.esc_html__( 'valid until', 'course-booking-system' ).' '.esc_html( date_i18n( $date_format, strtotime( $flat_expire ) ) ).'</span>)</a>';
 						} else if ( $card > 0 /* && $expire >= $date */ ) {
-							echo '<a href="#" class="action-booking" data-id="'.esc_attr( $course_id ).'" data-date="" data-user="'.esc_attr( $user->ID ).'" data-email="'.esc_attr( $user->user_email ).'">'.esc_html( $user_info->first_name.' '.$user_info->last_name ).'<br>(<strong>'.intval( $card ).'</strong><span class="expiry"> '.esc_html__( 'valid until', 'course-booking-system' ).' '.esc_html( date_i18n( $date_format, strtotime( $expire ) ) ).'</span>)</a>';
+							echo '<a href="#" class="action-booking" data-id="'.esc_attr( $course_id ).'" data-date="" data-user="'.esc_attr( $user->ID ).'">'.esc_html( $user_info->first_name.' '.$user_info->last_name ).'<br>(<strong>'.intval( $card ).'</strong><span class="expiry"> '.esc_html__( 'valid until', 'course-booking-system' ).' '.esc_html( date_i18n( $date_format, strtotime( $expire ) ) ).'</span>)</a>';
 						} else {
 							echo '<a href="#">'.esc_html( $user_info->first_name.' '.$user_info->last_name ).' - '.esc_html__( 'No valid card available.', 'course-booking-system' ).'</a>';
 						}
@@ -640,6 +641,7 @@ function cbs_on_uninstall() {
 	$wpdb->delete( $wpdb->usermeta, array( 'meta_key' => 'expire_4' ), array( '%s' ) );
 	$wpdb->delete( $wpdb->usermeta, array( 'meta_key' => 'card_5' ), array( '%s' ) );
 	$wpdb->delete( $wpdb->usermeta, array( 'meta_key' => 'expire_5' ), array( '%s' ) );
+	$wpdb->delete( $wpdb->usermeta, array( 'meta_key' => 'abo_price_level' ), array( '%s' ) );
 	// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 
 	// Delete posts
