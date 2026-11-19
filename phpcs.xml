@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<ruleset name="Course Booking System">
+    <rule ref="WordPress">
+        <properties>
+            <property name="prefixes" type="array">
+                <element value="cbs"/>
+                <element value="course_booking"/>
+                <element value="course_booking_system"/>
+            </property>
+        </properties>
+    </rule>
+</ruleset>
