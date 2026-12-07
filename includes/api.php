@@ -22,12 +22,12 @@ add_action( 'rest_api_init', function() {
 		'callback'            => 'cbs_ics_download',
 		'permission_callback' => '__return_true',
 		'args'                => array(
-			'location'    => array( 'sanitize_callback' => 'sanitize_text_field' ),
-			'description' => array( 'sanitize_callback' => 'sanitize_text_field' ),
-			'date'        => array( 'sanitize_callback' => 'sanitize_text_field' ),
-			'start'       => array( 'sanitize_callback' => 'sanitize_text_field' ),
-			'end'         => array( 'sanitize_callback' => 'sanitize_text_field' ),
-			'account_url' => array( 'sanitize_callback' => 'esc_url_raw' )
+			'location'    => array( 'required' => true, 'sanitize_callback' => 'sanitize_text_field' ),
+			'description' => array( 'required' => true, 'sanitize_callback' => 'sanitize_text_field' ),
+			'date'        => array( 'required' => true, 'sanitize_callback' => 'sanitize_text_field' ),
+			'start'       => array( 'required' => true, 'sanitize_callback' => 'sanitize_text_field' ),
+			'end'         => array( 'required' => true, 'sanitize_callback' => 'sanitize_text_field' ),
+			'account_url' => array( 'required' => true, 'sanitize_callback' => 'esc_url_raw' )
 		),
 	) );
 } );

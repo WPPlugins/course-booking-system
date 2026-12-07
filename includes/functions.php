@@ -46,7 +46,7 @@ function cbs_get_time_formatted( $start, $end = '' ) {
 	if ( !empty( $end ) )
 		$time_formatted .= '<span class="time-delimiter">–</span><time datetime="'.gmdate( 'H:i', strtotime( $end ) ).'" class="timeslot-end">'.gmdate( $time_format, strtotime( $end ) ).'</time>';
 
-	if ( !str_contains( ' A', $time_format ) )
+	if ( stripos( $time_format, 'a' ) === false )
 		$time_formatted .= ' <span class="time-formatted-suffix">'.__( 'o\'clock', 'course-booking-system' ).'</span>';
 
 	return $time_formatted;
@@ -1287,7 +1287,7 @@ function cbs_email_template( $subject, $body ) {
 												<tr>
 													<td align="center" valign="top">
 														<!-- Header -->
-														<table border="0" cellpadding="0" cellspacing="0" width="100%" id="template_header" style="background-color: '.esc_attr( $woocommerce_email_base_color ).'; color: #fff; border-bottom: 0; font-weight: bold; line-height: 100%; vertical-align: middle; font-family: '.$font_family.',Arial,sans-serif; border-radius: 3px 3px 0 0;" bgcolor="'.esc_attr( $woocommerce_email_base_color ).'"><tr>
+														<table border="0" cellpadding="0" cellspacing="0" width="100%" id="template_header" style="background-color: '.esc_attr( $woocommerce_email_base_color ).'; color: #fff; border-bottom: 0; font-weight: bold; line-height: 100%; vertical-align: middle; font-family: '.esc_attr( $font_family ).',Arial,sans-serif; border-radius: 3px 3px 0 0;" bgcolor="'.esc_attr( $woocommerce_email_base_color ).'"><tr>
 															<td id="header_wrapper" style="padding: 36px 48px; display: block;">
 																<h1 style="font-family: '.esc_attr( $font_family ).',Arial,sans-serif; font-size: 30px; font-weight: 300; line-height: 150%; margin: 0; text-align: left; text-shadow: 0 1px 0 #ab79a1; color: #fff; background-color: inherit;" bgcolor="inherit">'.esc_html( $subject ).'</h1>
 															</td>

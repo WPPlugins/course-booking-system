@@ -82,6 +82,9 @@ function cbs_send_invitation_links() {
 			foreach ( $bookings as $booking ) {
 				$user_id = $booking->user_id;
 				$user_info = get_userdata( $user_id );
+				if ( !$user_info )
+					continue;
+
 				$to = cbs_get_email_recipient( $user_info );
 				$body = '<p style="margin: 0 0 16px;">'.__( 'Dear', 'course-booking-system' ).' '.$user_info->first_name.' '.$user_info->last_name.',</p><p style="margin: 0 0 16px;">'.__( 'Your course starts right away. You are registered for the course', 'course-booking-system' ).' "<strong>'.$course->post_title.'</strong>" '.__( 'at', 'course-booking-system' ).' <strong>'.cbs_get_time_formatted( $course->start ).'</strong>. '.$content.' <a class="link" href="'.$account_url.'" style="font-weight: normal; text-decoration: underline; color: '.$woocommerce_email_base_color.';">'.$account_url.'</a></p>'; $body .= !empty($invitation_link_password) ? '<p style="margin: 0 0 16px;">'.__( 'The following password is required to access the online course:', 'course-booking-system' ).' <strong>'.$invitation_link_password.'</strong></p>' : ''; $body .= '<p style="margin: 0 0 16px;">'.__( 'We look forward to you.', 'course-booking-system' ).' '.__( 'See you soon!', 'course-booking-system' ).'</p><p style="margin: 0 0 16px;">'.__( 'Your team from', 'course-booking-system' ).' '.$blog_title;
 				$headers = array( 'From: '.$blog_title.' <'.$admin_email.'>', 'Content-Type: text/html; charset=UTF-8' );
@@ -226,6 +229,7 @@ function cbs_auto_cancel() {
 			foreach ( $bookings as $booking ) {
 				$booking_id = $booking->booking_id;
 				$user_id    = $booking->user_id;
+				$user_info  = get_userdata( $user_id );
 
 				if ( $price_level == 5 ) {
 					$flat = get_the_author_meta( 'flat_5', $user_id );
@@ -244,8 +248,8 @@ function cbs_auto_cancel() {
 					$flat_expire = get_the_author_meta( 'flat_expire', $user_id );
 				}
 
-				// Add credit
-				if ( !$free && !( $flat && gmdate( 'Y-m-d', strtotime( $flat_expire ) ) >= $date ) ) {
+				// Add credit, a deleted customer has no card
+				if ( $user_info && !$free && !( $flat && gmdate( 'Y-m-d', strtotime( $flat_expire ) ) >= $date ) ) {
 					if ( $price_level == 5 ) {
 						$card_name = 'card_5';
 						$expire_name = 'expire_5';
@@ -266,7 +270,7 @@ function cbs_auto_cancel() {
 					$card = get_the_author_meta( $card_name, $user_id );
 					$expire = get_the_author_meta( $expire_name, $user_id );
 
-					$card++;
+					$card = intval( $card ) + 1;
 					update_user_meta( $user_id, $card_name, $card );
 					cbs_log( $user_id, $card_name, $card, $course->id, __FUNCTION__ );
 
@@ -284,8 +288,10 @@ function cbs_auto_cancel() {
 					array( '%d', '%d', '%s', '%d' )
 				);
 
-				// Email
-				$user_info = get_userdata( $user_id );
+				// Email, a deleted customer gets none
+				if ( !$user_info )
+					continue;
+
 				$user_fullnames[] = $user_info->first_name.' '.$user_info->last_name;
 				$to = cbs_get_email_recipient( $user_info );
 				$subject = __( 'Your booked course', 'course-booking-system' ).' '.__( 'has been cancelled', 'course-booking-system' );

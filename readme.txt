@@ -4,7 +4,7 @@ Tags: course booking system, courses, booking system, accessible, accessibility 
 Requires at least: 5.9
 Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 7.1.3
+Stable tag: 7.1.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -114,6 +114,16 @@ Plugin bundles the following third-party resources:
 * slick, Copyright 2017, Ken Wheeler, Licensed under the MIT license.
 
 == Changelog ==
+
+= 7.1.4 =
+* Better time format support for AM/PM in dashboard.
+* Faster shop page when filtered by price level.
+* Fix: the course archive of block themes no longer changes other queries on the same page.
+* Fix: the quick edit saves the course options again, and the number of participants can be set to 0.
+* Fix: PHP warnings in the timetable and preview for courses without category.
+* Fix: PHP warnings on course pages without a course time for course managers and in the calendar download without parameters.
+* Fix: PHP warnings for deleted customers in the course view and for courses without trainer in the user profile.
+* Fix: deleted customers no longer get card credits or mails when their booking is reversed or the course is cancelled automatically, and no longer block the automatic booking from the waiting list.
 
 = 7.1.3 =
 * Security: cancellation requests without a valid booking or subscription no longer send mails, and the subscription course must match the price level of the subscription.

@@ -12,7 +12,7 @@ jQuery( function( $ ) {
 			const post_row = $( '#post-' + post_id );
 
 			const free = 1 == $( '.column-price_level > *', post_row ).data( 'free' ) ? true : false;
-			const price_level = $( '.column-price_level > *', post_row ).data( 'price-level' );
+			const price_level = $( '.column-price_level > *', post_row ).data( 'price-level' ) || 1;
 			const attendance = $( '.column-attendance', post_row ).text();
 
 			$( ':input[name="free"]', edit_row ).prop( 'checked', free );

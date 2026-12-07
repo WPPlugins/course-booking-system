@@ -253,7 +253,7 @@ foreach ( $courses as $course ) :
 
 					$user_info = get_userdata( $booking->user_id );
 					$notifications = maybe_unserialize( get_user_meta( $booking->user_id, 'notifications', true ) );
-					if ( empty( $notifications ) || in_array( 'email', $notifications ) )
+					if ( !empty( $user_info->user_email ) && ( empty( $notifications ) || in_array( 'email', $notifications ) ) )
 						$mailto .= $user_info->user_email.',';
 
 					if ( empty( $notifications ) || in_array( 'sms', $notifications ) ) :
@@ -318,7 +318,7 @@ foreach ( $courses as $course ) :
 						if ( !empty( get_the_author_meta( 'description', $booking->user_id ) ) )
 							$description = ' <span class="description booking-description">('.esc_html( get_the_author_meta( 'description', $booking->user_id ) ).')</span>';
 
-						if ( strtotime( $user_info->user_registered ) > strtotime( $date.' -7 days' ) )
+						if ( !empty( $user_info->user_registered ) && strtotime( $user_info->user_registered ) > strtotime( $date.' -7 days' ) )
 							$description .= ' ('.__( 'New customer', 'course-booking-system' ).')';
 
 						if ( $price_level_for_lower_course && $price_level != $price_level_card && !$free )
@@ -338,7 +338,10 @@ foreach ( $courses as $course ) :
 							}
 						}
 
-						$table .= '<td><a href="'.esc_url( get_edit_user_link( $booking->user_id ) ).'"><span class="first-name">'.esc_html( $user_info->first_name ).'</span> <span class="last-name">'.esc_html( $user_info->last_name ).'</span></a>'.wp_kses_post( $description ).'</td>';
+						if ( $user_info )
+							$table .= '<td><a href="'.esc_url( get_edit_user_link( $booking->user_id ) ).'"><span class="first-name">'.esc_html( $user_info->first_name ).'</span> <span class="last-name">'.esc_html( $user_info->last_name ).'</span></a>'.wp_kses_post( $description ).'</td>';
+						else
+							$table .= '<td>'.esc_html__( 'Deleted user', 'course-booking-system' ).'</td>';
 
 						if ( ( strtotime( $date.' '.$course->start ) - $deleting_in_advance * HOUR_IN_SECONDS ) > $current_time ) {
 							$table .= '<td><a href="#" class="'.cbs_get_button_classes().' action-booking-delete" title="'.esc_html__( 'Reverse', 'course-booking-system' ).'" data-id="'.esc_attr( $course_id ).'" data-date="'.esc_attr( $date ).'" data-user="'.esc_attr( $booking->user_id ).'" data-booking="'.esc_attr( $booking->booking_id ).'">×</a></td>';
@@ -616,9 +619,10 @@ foreach ( $courses as $course ) :
 
 								foreach ( $waitlists as $waitlist ) {
 									$user_info = get_userdata( $waitlist->user_id );
-									$mailto   .= $user_info->user_email.',';
+									if ( !empty( $user_info->user_email ) )
+										$mailto .= $user_info->user_email.',';
 
-									echo '<tr><td>'.intval( $waitlist_count ).'</td><td><a href="'.esc_url( get_edit_user_link( $waitlist->user_id ) ).'">'.esc_html( $user_info->first_name.' '.$user_info->last_name ).'</a></td><td><a href="#" class="'.esc_attr( cbs_get_button_classes() ).' action-waitlist-delete" title="'.esc_attr__( 'Reverse', 'course-booking-system' ).'" data-id="'.esc_attr( $course_id ).'" data-date="'.esc_attr( $date ).'" data-user="'.esc_attr( $waitlist->user_id ).'">×</a></td></tr>';
+									echo '<tr><td>'.intval( $waitlist_count ).'</td><td><a href="'.esc_url( get_edit_user_link( $waitlist->user_id ) ).'">'.( $user_info ? esc_html( $user_info->first_name.' '.$user_info->last_name ) : esc_html__( 'Deleted user', 'course-booking-system' ) ).'</a></td><td><a href="#" class="'.esc_attr( cbs_get_button_classes() ).' action-waitlist-delete" title="'.esc_attr__( 'Reverse', 'course-booking-system' ).'" data-id="'.esc_attr( $course_id ).'" data-date="'.esc_attr( $date ).'" data-user="'.esc_attr( $waitlist->user_id ).'">×</a></td></tr>';
 									$waitlist_count++;
 								}
 								?>
@@ -644,7 +648,12 @@ foreach ( $courses as $course ) :
 								$cancellation_count = 1;
 								foreach ( $cancellations as $cancellation ) {
 									$user_info = get_userdata( $cancellation->user_id );
-									echo '<tr><td>'.intval( $cancellation_count ).'</td><td><a href="'.esc_url( get_edit_user_link( $cancellation->user_id ) ).'">'.esc_html( $user_info->first_name.' '.$user_info->last_name ).'</a></td><td><small>'.esc_html( wp_date( $date_format.' '.$time_format, strtotime( $cancellation->timestamp ) ) ).'</small></td></tr>';
+									echo '<tr><td>'.intval( $cancellation_count ).'</td><td>';
+									if ( $user_info )
+										echo '<a href="'.esc_url( get_edit_user_link( $cancellation->user_id ) ).'">'.esc_html( $user_info->first_name.' '.$user_info->last_name ).'</a>';
+									else
+										esc_html_e( 'Deleted user', 'course-booking-system' );
+									echo '</td><td><small>'.esc_html( wp_date( $date_format.' '.$time_format, strtotime( $cancellation->timestamp ) ) ).'</small></td></tr>';
 									$cancellation_count++;
 								}
 								?>

@@ -12,7 +12,7 @@
  * Plugin URI: https://commotion.online/en/individual-course-and-online-booking-system/
  * Description: Individual course booking system for specific needs. Works perfectly with WooCommerce.
  * Network: true
- * Version: 7.1.3
+ * Version: 7.1.4
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Requires Plugins: woocommerce
@@ -216,7 +216,7 @@ class course_booking_system {
 	}
 
 	public function cbs_pre_get_posts( $query ) {
-		if ( is_admin() || !is_post_type_archive( 'course' ) || !cbs_is_gutenberg_theme() )
+		if ( is_admin() || !$query->is_main_query() || !$query->is_post_type_archive( 'course' ) || !cbs_is_gutenberg_theme() )
 			return;
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -355,11 +355,16 @@ class course_booking_system {
 			// Variables
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			$course_id = !empty( $_REQUEST['course_id'] ) ? intval( $_REQUEST['course_id'] ) : 0;
+			if ( is_singular( 'course' ) && empty( $course_id ) )
+				return;
+
 			if ( is_singular( 'course' ) ) {
 				$courses = cbs_get_courses( array(
 					'id' => $course_id
 				) );
-				$post_id = !empty( $post->ID ) ? $post->ID : reset( $courses )->post_id;
+				if ( empty( $courses ) )
+					return;
+				$post_id = reset( $courses )->post_id;
 
 				$free        = get_post_meta( $post_id, 'free', true );
 				$price_level = get_post_meta( $post_id, 'price_level', true );

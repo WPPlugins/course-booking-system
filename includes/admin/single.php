@@ -68,7 +68,7 @@ function cbs_meta_options() {
 		<tbody>
 			<tr>
 				<td><label for="attendance"><?php esc_html_e( 'Number of participants', 'course-booking-system' ); ?>:</label></td>
-				<td><input type="number" name="attendance" id="attendance" value="<?php echo esc_attr( $attendance ); ?>"></td>
+				<td><input type="number" name="attendance" id="attendance" value="<?php echo esc_attr( $attendance ); ?>" min="0"></td>
 			</tr>
 			<tr>
 				<td><label for="free"><?php esc_html_e( 'Free', 'course-booking-system' ); ?>:</label></td>
@@ -225,7 +225,7 @@ function cbs_quick_edit_fields( $column_name, $post_type ) {
 						</label>
 						<label class="inline-edit-price_level">
 							<span class="title"><?php esc_html_e( 'Price Level', 'course-booking-system' ); ?></span>
-							<input type="range" name="price_level" value="0" min="0" max="5">
+							<input type="range" name="price_level" value="1" min="1" max="5">
 							<output></output>
 						</label>
 					</div>
@@ -236,7 +236,7 @@ function cbs_quick_edit_fields( $column_name, $post_type ) {
 					<div class="inline-edit-group wp-clearfix">
 						<label class="inline-edit-attendance">
 							<span class="title"><?php esc_html_e( 'Number of participants', 'course-booking-system' ); ?></span>
-							<input type="number" name="attendance">
+							<input type="number" name="attendance" min="0">
 						</label>
 					</div>
 				</div>
@@ -247,16 +247,20 @@ function cbs_quick_edit_fields( $column_name, $post_type ) {
 	}
 }
 add_action( 'quick_edit_custom_box', 'cbs_quick_edit_fields', 10, 2 );
-add_action( 'bulk_edit_custom_box', 'cbs_quick_edit_fields', 10, 2 );
+// add_action( 'bulk_edit_custom_box', 'cbs_quick_edit_fields', 10, 2 ); // Multiedit
 
 // Save postmeta
 function cbs_save_postmeta( $post_id, $post, $update ) {
-	if ( ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || empty( $_POST['_wpnonce'] ) || !wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ), 'update-post_'.$post_id ) )
+	if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE )
 		return;
 
+	// The quick edit sends the nonce of the list table instead of the nonce of the edit screen
+	$nonce = isset( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '';
+	if ( !wp_verify_nonce( $nonce, 'update-post_'.$post_id ) && ( empty( $_POST['_inline_edit'] ) || !wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['_inline_edit'] ) ), 'inlineeditnonce' ) ) )
+		return;
 
-	if ( isset( $_REQUEST['attendance'] ) && intval( $_REQUEST['attendance'] ) > 0 )
-		update_post_meta( $post_id, 'attendance', intval( $_REQUEST['attendance'] ) );
+	if ( isset( $_REQUEST['attendance'] ) )
+		update_post_meta( $post_id, 'attendance', max( 0, intval( $_REQUEST['attendance'] ) ) );
 
 	if ( isset( $_REQUEST['free'] ) && intval( $_REQUEST['free'] ) > 0 )
 		update_post_meta( $post_id, 'free', intval( $_REQUEST['free'] ) );
@@ -295,7 +299,7 @@ function cbs_save_postmeta( $post_id, $post, $update ) {
 		update_post_meta( $post_id, 'location_city', sanitize_text_field( wp_unslash( $_REQUEST['location_city'] ) ) );
 
 
-	cbs_save_timeslots( $post_id, sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) );
+	cbs_save_timeslots( $post_id, $nonce );
 }
 add_action( 'save_post_course', 'cbs_save_postmeta', 20, 3 );
 

@@ -355,7 +355,8 @@ function cbs_action_booking_delete() {
 			array( '%d', '%d', '%s', '%d' )
 		);
 
-		if ( $deleted ) {
+		// A deleted customer has no card to credit and gets no mails, the booking is only removed
+		if ( $deleted && get_userdata( $user_id ) ) {
 			if ( $goodwill || ( !$free && !( $flat && gmdate( 'Y-m-d', strtotime( $flat_expire ) ) >= $date ) && ( strtotime( $date.' '.$start ) - $deleting_in_advance * HOUR_IN_SECONDS ) > current_time( 'timestamp' ) ) ) {
 				if ( $price_level == 5 ) {
 					$card_name = 'card_5';
@@ -377,7 +378,7 @@ function cbs_action_booking_delete() {
 				$card = get_the_author_meta( $card_name, $user_id );
 				$expire = get_the_author_meta( $expire_name, $user_id );
 
-				$card++;
+				$card = intval( $card ) + 1;
 				update_user_meta( $user_id, $card_name, $card );
 				cbs_log( $user_id, $card_name, $card, $course_id, __FUNCTION__ );
 
@@ -468,7 +469,7 @@ function cbs_action_booking_delete() {
 		wp_die();
 
 	// Email for course reversion: Send an email to the customer if an admin reverses or cancels a course
-	if ( $email_deleting && get_current_user_id() != $user_id && in_array( reset( $current_user->roles ), $roles ) ) {
+	if ( $email_deleting && get_current_user_id() != $user_id && in_array( reset( $current_user->roles ), $roles ) && get_userdata( $user_id ) ) {
 		$user_info = get_userdata( $user_id );
 
 		$subject = __( 'Course cancellation on', 'course-booking-system' ).' '.date_i18n( $date_format, strtotime( $date ) );
@@ -487,6 +488,11 @@ function cbs_action_booking_delete() {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$waitlists = $wpdb->get_results( $wpdb->prepare( "SELECT waitlist_id, user_id FROM {$wpdb->prefix}cbs_waitlists WHERE course_id = %d AND date = %s", array( $course_id, $date ) ) );
 		foreach ( $waitlists as $waitlist ) {
+			// Entries of deleted users are skipped, they can be removed in the course view
+			$user_info = get_userdata( $waitlist->user_id );
+			if ( !$user_info )
+				continue;
+
 			$subject = get_option( 'course_booking_system_email_waitlist_subject' );
 			$content = get_option( 'course_booking_system_email_waitlist_content' );
 
@@ -499,7 +505,6 @@ function cbs_action_booking_delete() {
 					continue;
 			}
 
-			$user_info = get_userdata( $waitlist->user_id );
 			$to = cbs_get_email_recipient( $user_info );
 			$subject = $subject.' '.date_i18n( $date_format, strtotime( $date ) );
 			$body = '<p style="margin: 0 0 16px;">'.__( 'Dear', 'course-booking-system' ).' '.$user_info->display_name.',</p><p style="margin: 0 0 16px;">'.__( 'We are happy to inform you that a place has become available in the course', 'course-booking-system' ).' "'.$course_post_title.'" '.__( 'from', 'course-booking-system' ).' '.cbs_get_time_formatted( $start, $end ).' '.__( 'on', 'course-booking-system' ).' '.date_i18n( $date_format, strtotime( $date ) ).'.</p><p style="margin: 0 0 16px;">'.$content.' <a class="link" href="'.$account_url.'" style="font-weight: normal; text-decoration: underline; color: '.$woocommerce_email_base_color.';">'.$account_url.'</a></p><p style="margin: 0 0 16px;">'.__( 'We look forward to you.', 'course-booking-system' ).'</p><p style="margin: 0 0 16px;">'.__( 'Your team from', 'course-booking-system' ).' '.$blog_title.'</p>';
@@ -621,9 +626,9 @@ function cbs_action_abo_delete() {
 			if ( $goodwill || ( !$free && ( strtotime( $date.' '.$start ) - $deleting_in_advance * HOUR_IN_SECONDS ) > current_time( 'timestamp' ) && ( empty( $abo_alternate_option ) || count( $abo_alternate ) <= $abo_alternate_option ) ) ) {
 				wc_print_notice( esc_html__( 'The booking was reversed successfully. A credit has been added to the card.', 'course-booking-system' ), 'notice' );
 
-				// Whether reversing a booking credits a card back. Disable per site, e.g. add_filter( 'cbs_credit_card_on_reversal', '__return_false' );
-				if ( apply_filters( 'cbs_credit_card_on_reversal', true, $user_id, $course_id ) ) {
-					$card++;
+				// Whether reversing a booking credits a card back. Disable per site, e.g. add_filter( 'cbs_card_credit_on_reversal', '__return_false' );
+				if ( apply_filters( 'cbs_card_credit_on_reversal', true, $user_id, $course_id ) ) {
+					$card = intval( $card ) + 1;
 					update_user_meta( $user_id, $card_name, $card );
 					cbs_log( $user_id, $card_name, $card, $course_id, __FUNCTION__ );
 
@@ -683,7 +688,11 @@ function cbs_action_abo_delete() {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$waitlists = $wpdb->get_results( $wpdb->prepare( "SELECT user_id FROM {$wpdb->prefix}cbs_waitlists WHERE course_id = %d AND date = %s", array( $course_id, $date ) ) );
 		foreach ( $waitlists as $waitlist ) {
+			// Entries of deleted users are skipped, they can be removed in the course view
 			$user_info = get_userdata( $waitlist->user_id );
+			if ( !$user_info )
+				continue;
+
 			$to = cbs_get_email_recipient( $user_info );
 			$body = '<p style="margin: 0 0 16px;">'.__( 'Dear', 'course-booking-system' ).' '.$user_info->display_name.',</p><p style="margin: 0 0 16px;">'.__( 'We are happy to inform you that a place has become available in the course', 'course-booking-system' ).' "'.$course_post_title.'" '.__( 'from', 'course-booking-system' ).' '.cbs_get_time_formatted( $start, $end ).' '.__( 'on', 'course-booking-system' ).' '.date_i18n( $date_format, strtotime( $date ) ).'.</p><p style="margin: 0 0 16px;">'.$content.' <a class="link" href="'.$account_url.'" style="font-weight: normal; text-decoration: underline; color: '.$woocommerce_email_base_color.';">'.$account_url.'</a></p><p style="margin: 0 0 16px;">'.__( 'We look forward to you.', 'course-booking-system' ).'</p><p style="margin: 0 0 16px;">'.__( 'Your team from', 'course-booking-system' ).' '.$blog_title.'</p>';
 			$headers = array( 'From: '.$blog_title.' <'.$admin_email.'>', 'Content-Type: text/html; charset=UTF-8' );

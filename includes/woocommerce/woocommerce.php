@@ -237,6 +237,9 @@ add_action( 'woocommerce_created_customer', 'cbs_woocommerce_created_customer', 
 
 // Add birthday field to "Edit account" form
 function add_birthday_field_to_edit_account_form() {
+	if ( !get_option( 'course_booking_system_woocommerce_birthday' ) )
+		return;
+
 	$user_id  = get_current_user_id();
 	$birthday = get_user_meta( $user_id, 'birthday', true );
 	?>
@@ -703,15 +706,15 @@ function cbs_woocommerce_product_archive_description() {
 				array(
 					'key' => '_redeem_price_level',
 					'value' => $price_level,
-					'compare' => 'EXISTS'
+					'compare' => '='
 				), array(
 					'key' => '_redeem_price_level_2',
 					'value' => $price_level,
-					'compare' => 'EXISTS'
+					'compare' => '='
 				), array(
 					'key' => '_subscription_price_level',
 					'value' => $price_level,
-					'compare' => 'EXISTS'
+					'compare' => '='
 				)
 			)
 		) );

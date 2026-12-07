@@ -142,6 +142,8 @@ function cbs_add_profile_fields( $user ) {
 							continue;
 
 						$user_info = get_userdata( $course->user_id );
+						if ( empty( $user_info->display_name ) )
+							continue;
 						?>
 						<option value="<?php echo esc_attr( $course->id ); ?>" <?php echo get_user_meta( $user->ID, 'abo_course', true ) == $course->id ? 'selected="selected"' : ''; ?>><?php echo esc_html( $course->post_title ); ?>, <?php echo esc_html( cbs_get_weekday( $course->day, $course->date ) ); ?>, <?php echo wp_kses_post( cbs_get_time_formatted( $course->start, $course->end ) ); ?>, <?php echo esc_html( $user_info->display_name ); ?></option>
 					<?php } ?>
@@ -159,6 +161,8 @@ function cbs_add_profile_fields( $user ) {
 							continue;
 
 						$user_info = get_userdata( $course->user_id );
+						if ( empty( $user_info->display_name ) )
+							continue;
 						?>
 						<option value="<?php echo esc_attr( $course->id ); ?>" <?php echo ( get_user_meta( $user->ID, 'abo_course_2', true ) == $course->id ) ? 'selected="selected"' : ''; ?>><?php echo esc_html( $course->post_title ); ?>, <?php echo esc_html( cbs_get_weekday( $course->day, $course->date ) ); ?>, <?php echo wp_kses_post( cbs_get_time_formatted( $course->start, $course->end ) ); ?>, <?php echo esc_html( $user_info->display_name ); ?></option>
 					<?php } ?>
@@ -176,6 +180,8 @@ function cbs_add_profile_fields( $user ) {
 							continue;
 
 						$user_info = get_userdata( $course->user_id );
+						if ( empty( $user_info->display_name ) )
+							continue;
 						?>
 						<option value="<?php echo esc_attr( $course->id ); ?>" <?php echo ( get_user_meta( $user->ID, 'abo_course_3', true ) == $course->id ) ? 'selected="selected"' : ''; ?>><?php echo esc_html( $course->post_title ); ?>, <?php echo esc_html( cbs_get_weekday( $course->day, $course->date ) ); ?>, <?php echo wp_kses_post( cbs_get_time_formatted( $course->start, $course->end ) ); ?>, <?php echo esc_html( $user_info->display_name ); ?></option>
 					<?php } ?>
@@ -193,6 +199,8 @@ function cbs_add_profile_fields( $user ) {
 							continue;
 
 						$user_info = get_userdata( $course->user_id );
+						if ( empty( $user_info->display_name ) )
+							continue;
 						?>
 						<option value="<?php echo esc_attr( $course->id ); ?>" <?php echo ( get_user_meta( $user->ID, 'abo_course_4', true) == $course->id ) ? 'selected="selected"' : ''; ?>><?php echo esc_html( $course->post_title ); ?>, <?php echo esc_html( cbs_get_weekday( $course->day, $course->date ) ); ?>, <?php echo wp_kses_post( cbs_get_time_formatted( $course->start, $course->end ) ); ?>, <?php echo esc_html( $user_info->display_name ); ?></option>
 					<?php } ?>
@@ -210,6 +218,8 @@ function cbs_add_profile_fields( $user ) {
 							continue;
 
 						$user_info = get_userdata( $course->user_id );
+						if ( empty( $user_info->display_name ) )
+							continue;
 						?>
 						<option value="<?php echo esc_attr( $course->id ); ?>" <?php echo ( get_user_meta( $user->ID, 'abo_course_5', true ) == $course->id ) ? 'selected="selected"' : ''; ?>><?php echo esc_html( $course->post_title ); ?>, <?php echo esc_html( cbs_get_weekday( $course->day, $course->date ) ); ?>, <?php echo wp_kses_post( cbs_get_time_formatted( $course->start, $course->end ) ); ?>, <?php echo esc_html( $user_info->display_name ); ?></option>
 					<?php } ?>
@@ -227,6 +237,8 @@ function cbs_add_profile_fields( $user ) {
 							continue;
 
 						$user_info = get_userdata( $course->user_id );
+						if ( empty( $user_info->display_name ) )
+							continue;
 						?>
 						<option value="<?php echo esc_attr( $course->id ); ?>" <?php echo ( get_user_meta( $user->ID, 'abo_course_6', true ) == $course->id ) ? 'selected="selected"' : ''; ?>><?php echo esc_html( $course->post_title ); ?>, <?php echo esc_html( cbs_get_weekday( $course->day, $course->date ) ); ?>, <?php echo wp_kses_post( cbs_get_time_formatted( $course->start, $course->end ) ); ?>, <?php echo esc_html( $user_info->display_name ); ?></option>
 					<?php } ?>
@@ -244,6 +256,8 @@ function cbs_add_profile_fields( $user ) {
 							continue;
 
 						$user_info = get_userdata( $course->user_id );
+						if ( empty( $user_info->display_name ) )
+							continue;
 						?>
 						<option value="<?php echo esc_attr( $course->id ); ?>" <?php echo ( get_user_meta( $user->ID, 'abo_course_7', true ) == $course->id ) ? 'selected="selected"' : ''; ?>><?php echo esc_html( $course->post_title ); ?>, <?php echo esc_html( cbs_get_weekday( $course->day, $course->date ) ); ?>, <?php echo wp_kses_post( cbs_get_time_formatted( $course->start, $course->end ) ); ?>, <?php echo esc_html( $user_info->display_name ); ?></option>
 					<?php } ?>
@@ -261,6 +275,8 @@ function cbs_add_profile_fields( $user ) {
 							continue;
 
 						$user_info = get_userdata( $course->user_id );
+						if ( empty( $user_info->display_name ) )
+							continue;
 						?>
 						<option value="<?php echo esc_attr( $course->id ); ?>" <?php echo ( get_user_meta( $user->ID, 'abo_course_8', true ) == $course->id ) ? 'selected="selected"' : ''; ?>><?php echo esc_html( $course->post_title ); ?>, <?php echo esc_html( cbs_get_weekday( $course->day, $course->date ) ); ?>, <?php echo wp_kses_post( cbs_get_time_formatted( $course->start, $course->end ) ); ?>, <?php echo esc_html( $user_info->display_name ); ?></option>
 					<?php } ?>
@@ -278,6 +294,8 @@ function cbs_add_profile_fields( $user ) {
 							continue;
 
 						$user_info = get_userdata( $course->user_id );
+						if ( empty( $user_info->display_name ) )
+							continue;
 						?>
 						<option value="<?php echo esc_attr( $course->id ); ?>" <?php echo ( get_user_meta( $user->ID, 'abo_course_9', true ) == $course->id ) ? 'selected="selected"' : ''; ?>><?php echo esc_html( $course->post_title ); ?>, <?php echo esc_html( cbs_get_weekday( $course->day, $course->date ) ); ?>, <?php echo wp_kses_post( cbs_get_time_formatted( $course->start, $course->end ) ); ?>, <?php echo esc_html( $user_info->display_name ); ?></option>
 					<?php } ?>
@@ -295,6 +313,8 @@ function cbs_add_profile_fields( $user ) {
 							continue;
 
 						$user_info = get_userdata( $course->user_id );
+						if ( empty( $user_info->display_name ) )
+							continue;
 						?>
 						<option value="<?php echo esc_attr( $course->id ); ?>" <?php echo ( get_user_meta( $user->ID, 'abo_course_10', true ) == $course->id ) ? 'selected="selected"' : ''; ?>><?php echo esc_html( $course->post_title ); ?>, <?php echo esc_html( cbs_get_weekday( $course->day, $course->date ) ); ?>, <?php echo wp_kses_post( cbs_get_time_formatted( $course->start, $course->end ) ); ?>, <?php echo esc_html( $user_info->display_name ); ?></option>
 					<?php } ?>

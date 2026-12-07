@@ -179,10 +179,15 @@ function cbs_shortcode_timetable( $atts = array(), $date = '' ) {
 								endif;
 								$tags = substr( $tags, 0, -1 );
 
+								$course_category = '';
+								$course_terms = get_the_terms( $course->post_id, 'course_category' );
+								if ( !empty( $course_terms ) && !is_wp_error( $course_terms ) )
+									$course_category = $course_terms[0]->slug;
+
 								if ( has_post_thumbnail( $course->post_id ) )
-									$content .= '<li class="cbs-timetable-list-item '.$disabled.'" data-id="'.intval( $course->id ).'" data-post-id="'.intval( $course->post_id ).'" data-category="'.esc_attr( get_the_terms( $course->post_id , 'course_category' )[0]->slug ).'" data-tags="'.esc_attr( $tags ).'"><a title="'.esc_html( $course->post_title ).'" href="'.esc_url( $permalink ).'" style="background-color: '.esc_attr( get_post_meta( $course->post_id, 'color', true ) ).'; color: '.esc_attr( get_post_meta( $course->post_id, 'text_color', true ) ).'; background-image: url('.esc_url( get_the_post_thumbnail_url( $course->post_id ) ).');"><div class="overlay" style="background-color: '.esc_attr( get_post_meta( $course->post_id, 'color', true ) ).'"></div>';
+									$content .= '<li class="cbs-timetable-list-item '.$disabled.'" data-id="'.intval( $course->id ).'" data-post-id="'.intval( $course->post_id ).'" data-category="'.esc_attr( $course_category ).'" data-tags="'.esc_attr( $tags ).'"><a title="'.esc_html( $course->post_title ).'" href="'.esc_url( $permalink ).'" style="background-color: '.esc_attr( get_post_meta( $course->post_id, 'color', true ) ).'; color: '.esc_attr( get_post_meta( $course->post_id, 'text_color', true ) ).'; background-image: url('.esc_url( get_the_post_thumbnail_url( $course->post_id ) ).');"><div class="overlay" style="background-color: '.esc_attr( get_post_meta( $course->post_id, 'color', true ) ).'"></div>';
 								else
-									$content .= '<li class="cbs-timetable-list-item '.$disabled.'" data-id="'.intval( $course->id ).'" data-post-id="'.intval( $course->post_id ).'" data-category="'.esc_attr( get_the_terms( $course->post_id , 'course_category' )[0]->slug ).'" data-tags="'.esc_attr( $tags ).'"><a title="'.esc_html( $course->post_title ).'" href="'.esc_url( $permalink ).'" style="background-color: '.esc_attr( get_post_meta( $course->post_id, 'color', true ) ).'; color: '.esc_attr( get_post_meta( $course->post_id, 'text_color', true ) ).';">';
+									$content .= '<li class="cbs-timetable-list-item '.$disabled.'" data-id="'.intval( $course->id ).'" data-post-id="'.intval( $course->post_id ).'" data-category="'.esc_attr( $course_category ).'" data-tags="'.esc_attr( $tags ).'"><a title="'.esc_html( $course->post_title ).'" href="'.esc_url( $permalink ).'" style="background-color: '.esc_attr( get_post_meta( $course->post_id, 'color', true ) ).'; color: '.esc_attr( get_post_meta( $course->post_id, 'text_color', true ) ).';">';
 
 									// Hook
 									$additional_content = '';
@@ -334,11 +339,16 @@ function cbs_shortcode_preview( $atts = array() ) {
 						if ( !empty( $timetable_custom_url ) )
 							$permalink = $timetable_custom_url;
 
+						$course_category = '';
+						$course_terms = get_the_terms( $course->post_id, 'course_category' );
+						if ( !empty( $course_terms ) && !is_wp_error( $course_terms ) )
+							$course_category = $course_terms[0]->slug;
+
 						if ( has_post_thumbnail( $course->post_id ) ) :
-							$content .= '<li class="cbs-timetable-list-item" data-id="'.esc_attr( $course->id ).'" data-category="'.esc_attr( get_the_terms( $course->post_id , 'course_category' )[0]->slug ).'"><a title="'.esc_html( $course->post_title ).'" href="'.esc_url( $permalink ).'" style="background-color: '.esc_attr( get_post_meta( $course->post_id, 'color', true ) ).'; color: '.esc_attr( get_post_meta( $course->post_id, 'text_color', true ) ).'; background-image: url('.esc_url( get_the_post_thumbnail_url( $course->post_id ) ).');">
+							$content .= '<li class="cbs-timetable-list-item" data-id="'.esc_attr( $course->id ).'" data-category="'.esc_attr( $course_category ).'"><a title="'.esc_html( $course->post_title ).'" href="'.esc_url( $permalink ).'" style="background-color: '.esc_attr( get_post_meta( $course->post_id, 'color', true ) ).'; color: '.esc_attr( get_post_meta( $course->post_id, 'text_color', true ) ).'; background-image: url('.esc_url( get_the_post_thumbnail_url( $course->post_id ) ).');">
 								<div class="overlay" style="background-color: '.esc_attr( get_post_meta( $course->post_id, 'color', true ) ).'"></div>';
 						else :
-							$content .= '<li class="cbs-timetable-list-item" data-id="'.esc_attr( $course->id ).'" data-category="'.esc_attr( get_the_terms( $course->post_id , 'course_category' )[0]->slug ).'"><a title="'.esc_html( $course->post_title ).'" href="'.esc_url( $permalink ).'" style="background-color: '.esc_attr( get_post_meta( $course->post_id, 'color', true ) ).'; color: '.esc_attr( get_post_meta( $course->post_id, 'text_color', true ) ).';">';
+							$content .= '<li class="cbs-timetable-list-item" data-id="'.esc_attr( $course->id ).'" data-category="'.esc_attr( $course_category ).'"><a title="'.esc_html( $course->post_title ).'" href="'.esc_url( $permalink ).'" style="background-color: '.esc_attr( get_post_meta( $course->post_id, 'color', true ) ).'; color: '.esc_attr( get_post_meta( $course->post_id, 'text_color', true ) ).';">';
 						endif;
 
 							$post_date = get_the_date( 'Y-m-d', $course->post_id );
