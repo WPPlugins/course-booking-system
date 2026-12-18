@@ -71,8 +71,8 @@ jQuery( document ).ready( function() {
 			let itemText = jQuery( this ).text().normalize( 'NFD' ).replace( /[\u0300-\u036f]/g, '' ).toLowerCase();
 			let searchText = search.normalize( 'NFD' ).replace( /[\u0300-\u036f]/g, '' ).toLowerCase();
 
-			if ( itemText.indexOf( searchText ) >= 0 || jQuery( this ).hasClass( 'user-new' ) ) {
-			// if ( jQuery( this ).text().search( new RegExp( search, 'i' ) ) >= 0 || jQuery( this ).hasClass( 'user-new' ) ) {
+			if ( itemText.indexOf( searchText ) >= 0 || jQuery( this ).is( '.user-new, .user-search' ) ) {
+			// if ( jQuery( this ).text().search( new RegExp( search, 'i' ) ) >= 0 || jQuery( this ).is( '.user-new, .user-search' ) ) {
 				jQuery( this ).show();
 
 				let user_id = jQuery( this ).data( 'user' );
@@ -81,6 +81,11 @@ jQuery( document ).ready( function() {
 
 			jQuery( this ).children().attr( 'data-id', course_id );
 			jQuery( this ).children().attr( 'data-date', date );
+		});
+
+		// The backend search takes over the current search
+		element.find( '.user-search a' ).attr( 'href', function() {
+			return jQuery( this ).data( 'url' ) + encodeURIComponent( search );
 		});
 
 		if ( e.keyCode == '38' ) { // Arrow key up

@@ -357,7 +357,12 @@ function cbs_action_booking_delete() {
 
 		// A deleted customer has no card to credit and gets no mails, the booking is only removed
 		if ( $deleted && get_userdata( $user_id ) ) {
-			if ( $goodwill || ( !$free && !( $flat && gmdate( 'Y-m-d', strtotime( $flat_expire ) ) >= $date ) && ( strtotime( $date.' '.$start ) - $deleting_in_advance * HOUR_IN_SECONDS ) > current_time( 'timestamp' ) ) ) {
+			$credit = $goodwill || ( !$free && !( $flat && gmdate( 'Y-m-d', strtotime( $flat_expire ) ) >= $date ) && ( strtotime( $date.' '.$start ) - $deleting_in_advance * HOUR_IN_SECONDS ) > current_time( 'timestamp' ) );
+
+			// Lets sites credit a late cancellation
+			$credit = apply_filters( 'cbs_cancellation_credit', $credit, $user_id, $course_id, $date, !empty( $_REQUEST['credit_request'] ) );
+
+			if ( $credit ) {
 				if ( $price_level == 5 ) {
 					$card_name = 'card_5';
 					$expire_name = 'expire_5';
@@ -382,7 +387,8 @@ function cbs_action_booking_delete() {
 				update_user_meta( $user_id, $card_name, $card );
 				cbs_log( $user_id, $card_name, $card, $course_id, __FUNCTION__ );
 
-				if ( !empty( $abo_expire ) && $abo_expire > $expire ) { // Set subscription expire date if available
+				$abo_expire = get_the_author_meta( 'abo_expire', $user_id );
+				if ( !empty( $abo_expire ) && $abo_expire > $expire && $abo_expire >= $date ) { // Set subscription expire date if available
 					update_user_meta( $user_id, $expire_name, $abo_expire );
 				} else if ( empty( $expire ) || $expire < $date ) { // Fallback if course was booked with a higher card and the new price level card has no expiry date yet
 					update_user_meta( $user_id, $expire_name, gmdate( 'Y-m-d', strtotime( '+1 month' ) ) );
@@ -961,6 +967,10 @@ function cbs_action_subscription() {
 		wp_die( esc_html__( 'Nonce is not valid.', 'course-booking-system' ) );
 
 	$user_id = get_current_user_id();
+
+	// The customer chooses the course once per subscription like the account offers it, changes are made by the staff in the backend
+	if ( !empty( get_user_meta( $user_id, 'abo_course', true ) ) || get_user_meta( $user_id, 'abo_expire', true ) <= gmdate( 'Y-m-d' ) )
+		wp_die( esc_html__( 'Nonce is not valid.', 'course-booking-system' ) );
 
 	// The account offers weekly courses of the price level of the subscription only, but a request can carry any course
 	$courses = cbs_get_courses( array( 'id' => $abo_course ) );

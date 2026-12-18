@@ -63,3 +63,6 @@ if ( $quantity == 99999 || $quantity == -99999 ) { // Flatrate
 	elseif ( strtotime( '+'.$expiry.' months' ) > strtotime( $expire ) )
 		update_user_meta( $user_id, $expire_name, gmdate( 'Y-m-d', strtotime( '+'.$expiry.' months' ) ) );
 }
+
+// Lets sites react to a redeemed card
+do_action( 'cbs_card_redeemed', $user_id, $price_level, $quantity, $product_id );

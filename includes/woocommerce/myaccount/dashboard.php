@@ -77,7 +77,7 @@ function cbs_woocommerce_account_dashboard() {
 					if ( $course->day == 99 )
 						continue;
 
-					$options[$course->id] = $course->post_title.', '.cbs_get_weekday( $course->day ).', '.cbs_get_time_formatted( $course->start, $course->end );
+					$options[$course->id] = $course->post_title.', '.cbs_get_weekday( $course->day ).', '.wp_strip_all_tags( cbs_get_time_formatted( $course->start, $course->end ) );
 
 					$price_levels[$course->id] = get_post_meta( $course->post_id, 'price_level', true );
 				}
@@ -170,7 +170,10 @@ function cbs_woocommerce_account_dashboard() {
 						} else if ( ( strtotime( $date.' '.$course->start ) - $deleting_in_advance * HOUR_IN_SECONDS ) > $current_time ) {
 							$actions = '<a href="#" class="action-booking-delete" data-id="'.$course_id.'" data-date="'.$date.'" data-user="'.$user_id.'" data-booking="'.$booking_id.'"><span class="action-icon">×</span> '.__( 'Reverse', 'course-booking-system' ).'</a>'.$ical;
 						} else {
-							$actions = '<a href="#" class="action-booking-delete decline" data-id="'.$course_id.'" data-date="'.$date.'" data-user="'.$user_id.'" data-booking="'.$booking_id.'" data-confirm="'.__( 'Do you really want to cancel your booked course? No credit will be given.', 'course-booking-system' ).'"><span class="action-icon">×</span> '.__( 'Cancel', 'course-booking-system' ).'</a>'.$ical;
+							$actions = '<a href="#" class="action-booking-delete decline" data-id="'.$course_id.'" data-date="'.$date.'" data-user="'.$user_id.'" data-booking="'.$booking_id.'" data-confirm="'.__( 'Do you really want to cancel your booked course? No credit will be given.', 'course-booking-system' ).'"><span class="action-icon">×</span> '.__( 'Cancel', 'course-booking-system' ).'</a>';
+
+							// Lets sites add actions to a late cancellation, e.g. a cancellation with credit
+							$actions = apply_filters( 'cbs_late_cancellation_actions', $actions, $user_id, $course_id, $date, $booking_id ).$ical;
 						}
 
 						$day = $course->day;

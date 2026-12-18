@@ -231,11 +231,8 @@ jQuery( document ).ready( function() {
 		user_id = jQuery( this ).data( 'user' );
 		booking_id = jQuery( this ).data( 'booking' );
 		confirm_message = jQuery( this ).data( 'confirm' );
-
-		goodwill = 0;
-		if ( jQuery( this ).data( 'goodwill' ) ) {
-			goodwill = jQuery( this ).data( 'goodwill' );
-		}
+		goodwill = jQuery( this ).data( 'goodwill' ) ? 1 : 0;
+		credit_request = jQuery( this ).data( 'credit-request' ) ? 1 : 0;
 
 		if ( confirm_message === undefined || confirm( confirm_message ) ) {
 			jQuery.ajax({
@@ -249,7 +246,8 @@ jQuery( document ).ready( function() {
 					date: date,
 					user_id: user_id,
 					booking_id: booking_id,
-					goodwill: goodwill
+					goodwill: goodwill,
+					credit_request: credit_request
 				}, success: function( data, textStatus, XMLHttpRequest ) {
 					jQuery( '#ajax' ).html( data );
 					jQuery( '#ajax-loader' ).hide();
@@ -274,12 +272,7 @@ jQuery( document ).ready( function() {
 		date = jQuery( this ).attr( 'data-date' );
 		user_id = jQuery( this ).data( 'user' );
 		confirm_message = jQuery( this ).data( 'confirm' );
-
-		if ( jQuery( this ).data( 'goodwill' ) ) {
-			goodwill = jQuery( this ).data( 'goodwill' );
-		} else {
-			goodwill = 0;
-		}
+		goodwill = jQuery( this ).data( 'goodwill' ) ? 1 : 0;
 
 		if ( confirm_message === undefined || confirm( confirm_message ) ) {
 			jQuery.ajax({

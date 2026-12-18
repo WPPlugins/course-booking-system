@@ -4,7 +4,7 @@ Tags: course booking system, courses, booking system, accessible, accessibility 
 Requires at least: 5.9
 Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 7.1.4
+Stable tag: 7.1.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -114,6 +114,14 @@ Plugin bundles the following third-party resources:
 * slick, Copyright 2017, Ken Wheeler, Licensed under the MIT license.
 
 == Changelog ==
+
+= 7.1.5 =
+* Dev: new hooks cbs_card_redeemed, cbs_cancellation_credit and cbs_late_cancellation_actions.
+* Security: the subscription course can only be chosen once per subscription.
+* Security: referral credits only while the referral program is active, after a paid order, and limited per customer.
+* Fix: the subscription course selection in the account shows the course time without HTML tags.
+* Fix: a credit for a cancelled booking gets the end date of a valid subscription.
+* Compatibility for latest WooCommerce version.
 
 = 7.1.4 =
 * Better time format support for AM/PM in dashboard.

@@ -185,7 +185,7 @@ add_filter( 'woocommerce_new_customer_data', 'cbs_woocommerce_usernames', 10, 1 
 // Referral
 function cbs_woocommerce_created_customer( $customer_id, $new_customer_data, $password_generated ) {
 	// phpcs:disable WordPress.Security.NonceVerification.Missing -- WooCommerce verified woocommerce-register in WC_Form_Handler::process_registration() before creating the account
-	if ( !isset( $_POST['woocommerce-register-nonce'] ) )
+	if ( !get_option( 'course_booking_system_woocommerce_referral' ) || !isset( $_POST['woocommerce-register-nonce'] ) )
 		return;
 
 	$referral = isset( $_POST['referral'] ) ? sanitize_email( wp_unslash( $_POST['referral'] ) ) : '';
@@ -196,7 +196,9 @@ function cbs_woocommerce_created_customer( $customer_id, $new_customer_data, $pa
 		$referrer = get_user_by( 'email', $referral );
 		if ( !empty( $referrer ) ) {
 			$user_id = $referrer->ID;
-			if ( !wc_get_customer_order_count( $user_id ) ) // Referring persons must have one successful purchase at least in order to be able to make a recommendation
+
+			// Referring persons must have one paid purchase at least in order to be able to make a recommendation
+			if ( !wc_get_orders( array( 'customer_id' => $user_id, 'status' => wc_get_is_paid_statuses(), 'limit' => 1, 'return' => 'ids' ) ) )
 				return;
 
 			$card_names   = array( 1 => 'card', 2 => 'card_2', 3 => 'card_3', 4 => 'card_4', 5 => 'card_5' );
@@ -210,6 +212,9 @@ function cbs_woocommerce_created_customer( $customer_id, $new_customer_data, $pa
 			global $wpdb;
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$referrals = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}cbs_logs WHERE user_id = %d AND action = %s", array( $user_id, 'referral ('.$referral.')' ) ) );
+
+			// Counted per referrer too, so a new email address does not start a new count
+			$referrals = max( $referrals, intval( get_user_meta( $user_id, 'cbs_referrals', true ) ) );
 
 			// Every recommendation is logged for the referrer and for the new customer, so only the entries of the referrer are counted. Once the limit is reached nobody gets a credit.
 			if ( $referrals >= intval( $limit ) )
@@ -229,6 +234,9 @@ function cbs_woocommerce_created_customer( $customer_id, $new_customer_data, $pa
 			update_user_meta( $customer_id, $card_name, 1 );
 			update_user_meta( $customer_id, $expire_name, gmdate( 'Y-m-d', strtotime( '+1 month' ) ) );
 			cbs_log( $customer_id, $card_name, 1, '', 'referral ('.$referral.')' );
+
+			// Referral counter
+			update_user_meta( $user_id, 'cbs_referrals', $referrals + 1 );
 		}
 	}
 	// phpcs:enable WordPress.Security.NonceVerification.Missing

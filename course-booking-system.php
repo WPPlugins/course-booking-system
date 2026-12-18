@@ -12,14 +12,14 @@
  * Plugin URI: https://commotion.online/en/individual-course-and-online-booking-system/
  * Description: Individual course booking system for specific needs. Works perfectly with WooCommerce.
  * Network: true
- * Version: 7.1.4
+ * Version: 7.1.5
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Requires Plugins: woocommerce
  * Requires at least: 5.9
  * Requires PHP: 7.0
  * WC requires at least: 5.7.0
- * WC tested up to: 11.3
+ * WC tested up to: 11.4
  * Author: ComMotion
  * Author URI: https://commotion.online/
  * Text Domain: course-booking-system
@@ -348,6 +348,7 @@ class course_booking_system {
 	}
 
 	public function livesearch() {
+		global $wpdb;
 		$roles = cbs_get_roles();
 		$current_user = wp_get_current_user();
 
@@ -377,13 +378,41 @@ class course_booking_system {
 			$price_level_for_lower_course = get_option( 'course_booking_system_price_level_for_lower_course' );
 
 			// The list is part of every course page for course managers, so it holds no email addresses. Staff is listed on purpose, to book them like customers.
+			// Only staff and customers with a valid card or flatrate can book, everybody else is found with the backend search. On free courses everybody can book.
 			$args = array(
 				'fields' => array(
 					'ID',
 					'display_name'
 				)
 			);
+			if ( !is_singular( 'course' ) || !$free ) {
+				$suffixes = array( '', '_2', '_3', '_4', '_5' );
+				$credit_keys = array();
+				foreach ( $suffixes as $suffix )
+					array_push( $credit_keys, 'card'.$suffix, 'expire'.$suffix, 'flat'.$suffix, 'flat_expire'.$suffix );
+
+				// One simple query for the credits of all users, a join over the meta table can be slow
+				$credits = array();
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared
+				foreach ( $wpdb->get_results( "SELECT user_id, meta_key, meta_value FROM {$wpdb->usermeta} WHERE meta_key IN ( '".implode( "', '", $credit_keys )."' )" ) as $meta )
+					$credits[ $meta->user_id ][ $meta->meta_key ] = $meta->meta_value;
+
+				$today = current_time( 'Y-m-d' );
+				$args['include'] = get_users( array( 'role__in' => $roles, 'fields' => 'ID' ) );
+				foreach ( $credits as $credit_user_id => $credit ) {
+					foreach ( $suffixes as $suffix ) {
+						if ( ( intval( $credit['card'.$suffix] ?? 0 ) > 0 && ( $credit['expire'.$suffix] ?? '' ) >= $today ) || ( !empty( $credit['flat'.$suffix] ) && ( $credit['flat_expire'.$suffix] ?? '' ) >= $today ) ) {
+							$args['include'][] = $credit_user_id;
+							break;
+						}
+					}
+				}
+			}
 			$users = get_users( $args );
+
+			// Load the users and their meta in chunks: few queries without a memory peak
+			foreach ( array_chunk( wp_list_pluck( $users, 'ID' ), 500 ) as $user_ids )
+				cache_users( $user_ids );
 			?>
 			<div id="livesearch"><div class="livesearch-closer"></div><ul class="livesearch">
 				<?php
@@ -525,6 +554,10 @@ class course_booking_system {
 					?>
 				<?php endforeach; ?>
 
+				<?php if ( current_user_can( 'list_users' ) ) : ?>
+					<li class="user-search" data-user="search"><a href="<?php echo esc_url( admin_url( 'users.php' ) ); ?>" data-url="<?php echo esc_url( admin_url( 'users.php?s=' ) ); ?>" target="_blank">&rarr; <?php esc_html_e( 'Advanced search in the backend', 'course-booking-system' ); ?></a></li>
+				<?php endif; ?>
+
 				<li class="user-new" data-user="new"><a href="<?php echo esc_url( admin_url( 'user-new.php' ) ); ?>" target="_blank">+ <?php esc_html_e( 'Add new customer', 'course-booking-system' ); ?></a></li>
 			</ul></div>
 
@@ -534,6 +567,10 @@ class course_booking_system {
 					$user_info = get_userdata( $user->ID );
 					echo '<li class="user-'.esc_attr( $user->ID ).'" data-user="'.esc_attr( $user->ID ).'"><a href="#" class="action-waitlist" data-id="'.esc_attr( $course_id ).'" data-date="" data-user="'.esc_attr( $user->ID ).'">'.esc_html( $user_info->first_name.' '.$user_info->last_name ).'</a></li>';
 				endforeach; ?>
+
+				<?php if ( current_user_can( 'list_users' ) ) : ?>
+					<li class="user-search" data-user="search"><a href="<?php echo esc_url( admin_url( 'users.php' ) ); ?>" data-url="<?php echo esc_url( admin_url( 'users.php?s=' ) ); ?>" target="_blank">&rarr; <?php esc_html_e( 'Advanced search in the backend', 'course-booking-system' ); ?></a></li>
+				<?php endif; ?>
 
 				<li class="user-new" data-user="new"><a href="<?php echo esc_url( admin_url( 'user-new.php' ) ); ?>" target="_blank">+ <?php esc_html_e( 'Add new customer', 'course-booking-system' ); ?></a></li>
 			</ul></div>
